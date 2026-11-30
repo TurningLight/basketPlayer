@@ -1,0 +1,6 @@
+.DS_Store
+/other/
+/可视化实验报告模板.docx
+__pycache__/
+*.py[cod]
+.venv/

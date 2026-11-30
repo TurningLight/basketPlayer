@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Court Atlas · 篮球赛事地图</title><link rel="stylesheet" href="src/site.css"></head>
+<body>
+<header><a class="wordmark" href="#atlas"><strong>COURT<span> ATLAS</span></strong></a><nav aria-label="页面导航"><a href="#atlas">主场地图</a><a href="#matches">赛程与战绩</a><a href="#rotation">轮换阵容</a></nav></header>
+<main>
+<section class="sect" id="atlas">
+  <div class="titleline"><h1>主场地图</h1><div class="buttons" id="league"><button data-league="NBA">NBA · 美国及多伦多</button><button data-league="CBA">CBA · 中国</button></div></div>
+  <div class="atlas">
+    <div class="geo" id="geo"><canvas id="map" aria-label="球队主场卫星地图"></canvas><div class="pinlayer" id="pins"></div><div class="maptools"><button id="near">聚焦球队</button><button id="all">全国视野</button></div><a class="attribution" href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/">NASA Blue Marble · 2004 年 7 月</a></div>
+    <aside class="aside">
+      <label for="season">赛季</label><select id="season"></select>
+      <label for="team">球队</label><select id="team"></select>
+      <div id="detail" aria-live="polite"></div>
+    </aside>
+  </div>
+</section>
+<section class="slab" id="matches">
+  <div class="titleline"><h2>赛程与战绩</h2><p id="record" class="stage-label"></p></div>
+  <div class="band">
+    <div class="box">
+      <div class="filters"><label>赛段 <select id="stage"><option value="regular_season">常规赛</option><option value="playoffs">季后赛</option><option value="play_in">附加赛</option></select></label><label>场地 <select id="home"><option value="">全部</option><option value="home">主场</option><option value="away">客场</option><option value="neutral">中立</option></select></label></div>
+      <div class="filters"><label>起始 <input id="from" type="date"></label><label>结束 <input id="to" type="date"></label></div>
+      <div class="filters" id="budgetRow"><label>门票预算（元） <input id="budget" type="number" min="0" placeholder="不限"></label></div><div id="games" class="game-list" aria-label="比赛列表"></div>
+    </div>
+    <div id="game" class="box" aria-live="polite"></div>
+  </div>
+  <details id="teamHistory" class="box team-history"><summary>历年常规赛战绩</summary><div id="pastRecords" class="scroll"></div></details>
+</section>
+<section class="slab" id="rotation">
+  <div class="titleline"><h2>轮换阵容</h2><label>球员 <select id="person"></select></label></div>
+  <div class="box scroll roster" id="roster"></div>
+</section>
+<section id="profile" class="sect" hidden><div class="matchline"><h2>球员档案</h2><a href="#rotation">↑ 返回轮换阵容</a></div><div id="player"></div></section>
+</main>
+<script src="data/catalog.js"></script><script src="data/footprints.js"></script><script src="src/venue.js"></script><script src="src/border.js"></script><script src="src/shot-animation.js"></script><script src="src/app.js"></script>
+</body></html>
