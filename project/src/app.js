@@ -8,7 +8,7 @@ const stageNames = {regular_season:'常规赛',playoffs:'季后赛',play_in:'附
 const beijingTickets = [60,180,280,380,580,780,1080,1280];
 const prefixes = {regular_season:'002',playoffs:'004',play_in:'005'};
 const world = new Image();
-let league = 'NBA', year = 2027, season, selected, zoom = false;
+let league = 'NBA', year = 2027, season, selected;
 let chosenGame = null, selectedPerson = null, stopAnimation = null, revision = 0, playerRevision = 0;
 const bundles = new Map();
 const scriptQueues = new Map();
@@ -57,10 +57,13 @@ function info(team) {
     lat:historic?.[2] ?? venue?.[4],badge:venue?.[5]};
 }
 
+let mapBounds = null;
+function nationalBounds() {
+  return league === "NBA" ? [-129,23,-64,51] : [70,2,138,55.5];
+}
 function extent() {
-  const here = info(selected);
-  if (zoom && here.lon != null) return [here.lon-6,here.lat-3.2,here.lon+6,here.lat+3.2];
-  return league==='NBA'?[-129,23,-64,51]:[70,2,138,55.5];
+  if (mapBounds) return mapBounds;
+  return nationalBounds();
 }
 function position(lon,lat,b){
   return [(lon-b[0])/(b[2]-b[0]),(b[3]-lat)/(b[3]-b[1])];
@@ -85,7 +88,7 @@ function drawMap(){
     ctx.beginPath();
     canadaBorder.forEach(([lon,lat],i)=>{const [x,y]=position(lon,lat,b); if(i===0)ctx.moveTo(x*w,y*h);else ctx.lineTo(x*w,y*h)});
     ctx.strokeStyle='rgba(255,239,205,.86)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
-    if(!zoom){
+    if(!mapBounds){
       const iw=Math.min(95,w*.125),ih=iw*.57;
       [[[-190,50,-129,73],'阿拉斯加'],[[-180,18,-154,30],'夏威夷']].forEach(([bounds,label],i)=>{
         const x=7+(iw+4)*i,y=h-ih-6;crop(bounds,x,y,iw,ih);
@@ -103,6 +106,7 @@ function pinMarkup(name, badge) {
 function paintPins() {
   if (!season || !selected) return;
   const wrap=$('pins');
+  closeCluster();
   wrap.replaceChildren();
   const width=wrap.clientWidth, height=wrap.clientHeight;
   const groups=[];
@@ -128,7 +132,8 @@ function paintPins() {
       button.innerHTML+= '<span>'+group.teams.length+'</span>';
       button.title=group.teams.map(t=>t.name).join('、');
       button.setAttribute('aria-label','选择附近的 '+group.teams.length+' 支球队');
-      button.onclick=()=>openCluster(group.teams);
+      button.setAttribute('aria-expanded','false');
+      button.onclick=()=>openCluster(group.teams,button);
     } else {
       button.setAttribute('aria-label',team.name+' · '+team.city);
       button.onclick=()=>chooseTeam(team.id, false);
@@ -137,19 +142,41 @@ function paintPins() {
   }
 }
 
-function openCluster(teams) {
+function closeCluster() {
+  $('geo').querySelector('.cluster-options')?.remove();
+  $('pins').querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false');
+}
+
+function openCluster(teams,anchor) {
+  const wasOpen=anchor.getAttribute('aria-expanded')==='true';
+  closeCluster();
+  if (wasOpen) return;
+  const geo=$('geo');
   const menu=document.createElement('div');
   menu.className='cluster-options';
-  $('geo').querySelector('.cluster-options')?.remove();
+  menu.setAttribute('role','group');
+  menu.setAttribute('aria-label','选择附近球队');
+  anchor.setAttribute('aria-expanded','true');
   for (const team of teams) {
     const button=document.createElement('button');
-    button.textContent=team.name+' · '+team.city;
+    button.innerHTML=pinMarkup(team.name,team.badge);
+    button.title=team.name+' · '+team.city;
+    button.setAttribute('aria-label',button.title);
+    button.setAttribute('aria-pressed',String(team.id===selected));
     button.onclick=()=>chooseTeam(team.id,false);
     menu.append(button);
   }
-  $('geo').append(menu);
-  menu.firstChild.focus();
+  geo.append(menu);
+  const x=anchor.offsetLeft,y=anchor.offsetTop,gap=anchor.offsetHeight/2+6;
+  menu.style.left=Math.max(4,Math.min(x-menu.offsetWidth/2,geo.clientWidth-menu.offsetWidth-4))+'px';
+  menu.style.top=Math.max(4,Math.min(y+gap+menu.offsetHeight<=geo.clientHeight-4 ?
+    y+gap : y-gap-menu.offsetHeight,geo.clientHeight-menu.offsetHeight-4))+'px';
+  menu.onkeydown=e=>{if(e.key==='Escape'){closeCluster();anchor.focus()}};
+  menu.firstChild.focus({preventScroll:true});
 }
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.cluster-options,.pin.cluster')) closeCluster();
+});
 
 function clearProfile() {
   playerRevision++;
@@ -162,7 +189,7 @@ function clearProfile() {
 function chooseTeam(team, national = true) {
   selected=team;
   selectedPerson=null;
-  if (national) zoom=false;
+  if (national) mapBounds=null;
   $('geo').querySelector('.cluster-options')?.remove();
   $('team').value=team;
   const t=info(team);
@@ -333,8 +360,10 @@ function renderRoster() {
     return;
   }
   box.innerHTML='<p class="stage-label">'+rows.length+' 名有出场记录的球员 · 按总上场时间排列</p>'+
-    '<table><thead><tr><th>球员</th><th>出场</th><th>总分钟</th><th>场均分</th><th>篮板</th><th>助攻</th></tr></thead><tbody>'+
-    rows.map(r=>'<tr><td><button data-person="'+r[0]+'">'+esc(r[1])+'</button></td><td>'+r[2]+'</td><td>'+number(r[3])+'</td><td>'+
+    '<table><thead><tr><th>球员</th>'+(league==='CBA'?'<th>投篮命中 / 出手</th><th>投篮命中率</th>':'')+'<th>出场</th><th>总分钟</th><th>场均分</th><th>篮板</th><th>助攻</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td><button data-person="'+r[0]+'">'+esc(r[1])+'</button></td>'+
+      (league==='CBA'?'<td>'+formatted(r[7])+' / '+formatted(r[8])+'</td><td>'+(r[7]==null?'—':ratio(r[7],r[8]))+'</td>':'')+
+      '<td>'+r[2]+'</td><td>'+number(r[3])+'</td><td>'+
       average(r[4],r[2])+'</td><td>'+average(r[5],r[2])+'</td><td>'+average(r[6],r[2])+'</td></tr>').join('')+'</tbody></table>';
 }
 
@@ -413,9 +442,38 @@ async function showPlayer(id) {
   $('person').value=pid;
   $('profile').hidden=false;
   document.getElementById('profile').scrollIntoView();
-  if (league==='CBA' && Object.keys(extra.zones || {}).length) {
+  if (league==='CBA') {
     $('shooting').hidden=false;
-    stopAnimation=renderCbaZones($('shotVisual'),extra.zones);
+    $('shooting').querySelector('h3').textContent='投篮统计';
+    const panel=$('shotVisual');
+    const totals=(made,attempts)=>made==null || attempts==null ? '暂无数据' :
+      made+' / '+attempts+'（'+ratio(made,attempts)+'）';
+    panel.innerHTML='<div class="metrics">'+metric('运动战命中 / 出手',totals(fgm,fga),'')+
+      metric('罚球命中 / 出手',totals(ftm,fta),'')+'</div>';
+    const shots=cbaShotSummary(fgm,fga,extra.zones);
+    let stopShots,stopZones;
+    if (shots.length) {
+      const replay=document.createElement('div');
+      const groups=[...new Set(shots.map(s=>s[4]))];
+      replay.innerHTML='<div class="shot-stage"><div class="shot-heading"><strong>'+esc(name)+'</strong><span>投篮统计动画 · 分区示意</span></div>'+
+        '<canvas width="860" height="520" aria-label="篮球从示意出手点飞向篮筐"></canvas>'+
+        '<div class="shot-controls"><button data-play>播放</button><label>区域 <select><option value="all">全部</option>'+
+        groups.map(label=>'<option>'+esc(label)+'</option>').join('')+'</select></label><span data-shot-status></span>'+
+        '<progress aria-label="播放进度"></progress><output aria-label="累计命中与出手"></output></div></div>'+
+        '<p class="caption">按本赛段运动战命中和出手总数演示。位置和顺序为示意，金线表示命中，蓝线表示未中。</p>';
+      panel.append(replay);
+      stopShots=mountShotAnimation(replay,shots);
+    } else {
+      panel.insertAdjacentHTML('beforeend','<p class="caption">当前没有可用于动画的运动战出手统计。</p>');
+    }
+    if (Object.keys(extra.zones || {}).length) {
+      const zones=document.createElement('div');
+      panel.append(zones);
+      stopZones=renderCbaZones(zones,extra.zones);
+    } else {
+      panel.insertAdjacentHTML('beforeend','<p class="caption">该球员在当前赛季阶段没有可展示的分区记录。</p>');
+    }
+    stopAnimation=()=>{stopShots?.();stopZones?.()};
   }
   if (league==='NBA' && fga>0) {
     loadBundle('shots-'+year,'seasonShots').then(shots=>{
@@ -424,11 +482,11 @@ async function showPlayer(id) {
       if (!encoded) return;
       $('shooting').hidden=false;
       const panel=$('shotVisual');
-      panel.innerHTML='<div class="shot-stage"><canvas width="860" height="520" aria-label="从实际出手点到篮筐的投篮分布动画"></canvas>'+
+      panel.innerHTML='<div class="shot-stage"><div class="shot-heading"><strong>'+esc(name)+'</strong><span>'+era(context.year)+' · '+stageNames[context.stage]+'</span></div><canvas width="860" height="520" aria-label="从实际出手点到篮筐的投篮分布动画"></canvas>'+
         '<div class="shot-controls"><button data-play>暂停</button><label>出手 <select aria-label="出手类型"><option value="all">全部</option><option value="three">三分</option><option value="two">两分</option></select></label>'+
-        '<progress max="1" value="0" aria-label="播放进度"></progress><output aria-label="累计命中与出手"></output></div></div>'+
-        '<p class="caption">浅金为命中，浅蓝为未中。累计命中 / 出手按逐次记录计算。球场绘制进攻半场，发光弧线为示意。<a href="https://github.com/llimllib/nba_data/blob/main/docs/DATA_DICTIONARY.md">逐次投篮来源</a></p>';
-      stopAnimation=mountShotAnimation(panel,encoded);
+        '<span data-shot-status></span><progress max="1" value="0" aria-label="播放进度"></progress><output aria-label="累计命中与出手"></output></div></div>'+
+        '<p class="caption">浅金为命中，浅蓝为未中。累计命中 / 出手按逐次记录计算。按数据中的出手顺序回放。弧线及未中落点为示意，远距离出手按坐标延伸显示。<a href="https://github.com/llimllib/nba_data/blob/main/docs/DATA_DICTIONARY.md">逐次投篮来源</a></p>';
+      stopAnimation=mountShotAnimation(panel,decodeShots(encoded));
     }).catch(console.error);
   }
   try {
@@ -462,8 +520,48 @@ $('stage').onchange=()=>refreshTeamData();
 for (const id of ['home','from','to','budget']) $(id).onchange=renderGames;
 $('person').onchange=()=>{const id=$('person').value; if (id) showPlayer(id);else clearProfile()};
 $('roster').onclick=event=>{const button=event.target.closest('[data-person]');if(button)showPlayer(button.dataset.person)};
-$('near').onclick=()=>{zoom=true;paintPins();drawMap()};
-$('all').onclick=()=>{zoom=false;paintPins();drawMap()};
+const mapCanvas=$('map');
+let mapFrame=0, drag=null;
+function refreshMap() {
+  $('geo').querySelector('.cluster-options')?.remove();
+  if (!mapFrame) mapFrame=requestAnimationFrame(()=>{
+    mapFrame=0; drawMap(); paintPins();
+  });
+}
+function setMapBounds(west,north,width,height) {
+  west=Math.max(-180,Math.min(180-width,west));
+  north=Math.max(-90+height,Math.min(90,north));
+  mapBounds=[west,north-height,west+width,north];
+  refreshMap();
+}
+function zoomMap(factor,x=.5,y=.5) {
+  if (!selected) return;
+  const [w,s,e,n]=extent(), home=nationalBounds();
+  const width=Math.max((home[2]-home[0])/20,Math.min((home[2]-home[0])*2,(e-w)*factor));
+  const height=(n-s)*width/(e-w);
+  setMapBounds(w+x*(e-w-width),n-y*(n-s-height),width,height);
+}
+$('geo').addEventListener('wheel',event=>{
+  if (!selected || event.target.closest('.cluster-options,.attribution')) return;
+  event.preventDefault();
+  const rect=mapCanvas.getBoundingClientRect();
+  const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?rect.height:1);
+  zoomMap(Math.exp(Math.max(-.6,Math.min(.6,delta*.002))),
+    (event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height);
+},{passive:false});
+mapCanvas.onpointerdown=event=>{
+  if (!selected || drag || event.button!==0) return;
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,bounds:extent()};
+  mapCanvas.setPointerCapture(event.pointerId);
+  mapCanvas.classList.add('dragging');
+};
+mapCanvas.onpointermove=event=>{
+  if (!drag || event.pointerId!==drag.id) return;
+  const [w,s,e,n]=drag.bounds;
+  setMapBounds(w-(event.clientX-drag.x)*(e-w)/mapCanvas.clientWidth,
+    n+(event.clientY-drag.y)*(n-s)/mapCanvas.clientHeight,e-w,n-s);
+};
+mapCanvas.onlostpointercapture=()=>{drag=null;mapCanvas.classList.remove('dragging')};
 document.querySelectorAll('[data-league]').forEach(button=>button.onclick=()=>setLeague(button.dataset.league));
 world.onload=drawMap;
 world.src='assets/satellite.jpg';
