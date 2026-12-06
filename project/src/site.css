@@ -45,3 +45,11 @@ input{background:#24212b;color:var(--fg);border:1px solid #605869;border-radius:
 .team-history .scroll{max-height:310px;margin-top:8px}
 .shot-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;background:#151316;border-bottom:1px solid #5e4931}.shot-heading strong{color:#ffcf69;font-size:clamp(20px,3vw,34px);line-height:1.2}.shot-heading span{color:#ded3be;font-variant-numeric:tabular-nums}.shot-stage{background:#100e10}.shot-controls{background:#19171a}.shot-controls [data-shot-status]{font-variant-numeric:tabular-nums}
 #map{cursor:grab;touch-action:none}#map.dragging{cursor:grabbing}
+
+.current-season { background: #302838; }
+.onoff-cell { display: grid; grid-template-columns: 64px minmax(4.5ch, auto); gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.onoff-track { position: relative; display: block; height: 12px; background: #27242e; border-radius: 2px; }
+.onoff-track::after { position: absolute; inset: 0 auto 0 50%; content: ""; width: 1px; background: #aaa0b4; }
+.onoff-bar { position: absolute; inset: 3px auto 3px 50%; width: var(--onoff-width); background: #ffd16a; }
+.onoff-bar.negative { left: auto; right: 50%; background: #9ab9e5; }
+.onoff-source { display: block; color: var(--sub); }

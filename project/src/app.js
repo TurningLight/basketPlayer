@@ -18,7 +18,8 @@ function loadBundle(name, key) {
     const ahead = scriptQueues.get(key) || Promise.resolve();
     const value = ahead.catch(() => {}).then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'data/' + name + '.js';
+      const onoffVersion = /^(NBA-\d{4}|NBA-career)$/.test(name) ? '?v=onoff-1' : '';
+      script.src = 'data/' + name + '.js' + onoffVersion;
       script.onload = () => {
         const data = window[key];
         delete window[key];
@@ -264,6 +265,7 @@ const average = (value, gp) => value==null||!gp?'—':(value/gp).toFixed(1);
 const formatted = value => value == null ? '—' : String(value);
 const ratio = (value, divisor) => divisor ? (100*value/divisor).toFixed(1)+'%' : '—';
 const signed = value => (value>0?'+':'')+value;
+const onOffValue = value => Number.isFinite(value) ? (value>0?'+':'')+value.toFixed(1) : '—';
 
 function refreshTeamData() {
   renderGames();
@@ -418,7 +420,6 @@ async function showPlayer(id) {
   const t=info(selected);
   const player=$('player');
   const candidates=[
-    ['On-Off',extra.onoff,'场上与场下每百回合净效率差'],
     ['BPM',extra.bpm,'每百回合影响力估计'],
     ['OBPM',extra.obpm,'进攻 BPM'],
     ['DBPM',extra.dbpm,'防守 BPM']
@@ -426,7 +427,10 @@ async function showPlayer(id) {
   const measures=[
     ['场均得分',pts,'分'],['场均篮板',reb,'个'],['场均助攻',ast,'次'],['上场时间',minutes,'分钟 / 场']
   ].filter(([,v])=>v!=null);
-  const impact=candidates.map(([label,v,desc])=>metric(label,signed(v),desc)).join('');
+  const onoff=context.league==='NBA' ? metric('On-Off',onOffValue(extra.onoff),
+    extra.onoffGames ? '同场估算 · '+extra.onoffGames+' 场' : Number.isFinite(extra.onoff) ?
+      '每百回合净胜分差 · Basketball-Reference' : '当前赛段无可计算数据') : '';
+  const impact=onoff+candidates.map(([label,v,desc])=>metric(label,signed(v),desc)).join('');
   const photo=context.league==='NBA'?'<img loading="lazy" src="https://cdn.nba.com/headshots/nba/latest/1040x760/'+pid+'.png" alt="" title="球员档案照片" onerror="this.remove()">':'';
   player.innerHTML='<div class="hero '+(league==='CBA'?'cba':'')+'">'+photo+
     '<p class="tag">'+esc(t.name)+'</p><div class="en">'+esc(name)+'</div>'+
@@ -436,7 +440,7 @@ async function showPlayer(id) {
     (fga>0?metric('投篮命中率',ratio(fgm,fga),fgm+' / '+fga):'')+
     (fta>0?metric('罚球命中率',ratio(ftm,fta),ftm+' / '+fta):'')+
     '</div></section>'+(impact?'<section class="slab"><h3>球员影响力</h3><div class="metrics">'+impact+
-    '</div><p class="caption">数据源 · <a href="https://www.basketball-reference.com/leagues/NBA_'+year+'_advanced.html">Basketball-Reference 高阶统计</a> · <a href="https://dunksandthrees.com/epm/actual">Actual EPM 发布方</a></p></section>':'')+
+    '</div><p class="caption"><a href="#career">查看逐季 On-Off ↓</a> · <a href="https://www.basketball-reference.com/leagues/NBA_'+year+'_advanced.html">Basketball-Reference 高阶统计</a> · <a href="https://dunksandthrees.com/epm/actual">Actual EPM 发布方</a></p></section>':'')+
     '<section class="slab" id="shooting" hidden><h3>投篮热区</h3><div id="shotVisual"></div></section>'+
     '<section class="slab" id="career"><h3>生涯与逐季</h3><div id="history" class="box scroll">正在载入生涯数据…</div></section>';
   $('person').value=pid;
@@ -502,10 +506,32 @@ function renderHistory(rows, context) {
   const combined=entries.reduce((sum,row)=>[sum[0]+row[3],sum[1]+(row[5]||0),sum[2]+(row[6]||0),sum[3]+(row[7]||0)],[0,0,0,0]);
   const labels=['总出场','总得分','总篮板','总助攻'];
   const span='2010–11 起 · '+stageNames[context.stage];
-  $('history').innerHTML='<div class="metrics">'+combined.map((n,i)=>metric(labels[i],number(n),span)).join('')+'</div>'+
-    '<table><thead><tr><th>赛季</th><th>球队</th><th>出场</th><th>场均分</th><th>篮板</th><th>助攻</th></tr></thead><tbody>'+
-    entries.map(([y,s,team,gp,min,pts,reb,ast])=>'<tr><td>'+era(y)+'</td><td>'+esc(catalog.clubs[league][team]?.[0] || team)+'</td><td>'+gp+'</td><td>'+
-      average(pts,gp)+'</td><td>'+average(reb,gp)+'</td><td>'+average(ast,gp)+'</td></tr>').join('')+'</tbody></table>';
+  if (context.league==='NBA') {
+    const limit=Math.max(1,...entries.map(row=>Math.abs(row[12] ?? 0)));
+    const historyRows=entries.map(row=>{
+      const [y,,team,gp,,pts,reb,ast]=row;
+      const [onoff,games]=row.slice(12);
+      const reading=onOffValue(onoff);
+      const source=games ? '<small class="onoff-source">估算 · '+games+'/'+gp+' 场</small>' : '';
+      const bar=Number.isFinite(onoff) ? '<span class="onoff-bar '+(onoff<0?'negative':'positive')+
+        '" style="--onoff-width:'+(50*Math.abs(onoff)/limit).toFixed(1)+'%" aria-hidden="true"></span>' : '';
+      return '<tr'+(y===context.year && team===context.selected?' class="current-season"':'')+'>'+
+        '<td>'+era(y)+'</td><td>'+esc(catalog.clubs[context.league][team]?.[0] || team)+'</td><td>'+gp+'</td><td>'+
+        average(pts,gp)+'</td><td>'+average(reb,gp)+'</td><td>'+average(ast,gp)+'</td>'+
+        '<td><div class="onoff-cell"><span class="onoff-track" aria-hidden="true">'+bar+'</span><strong>'+reading+'</strong></div>'+source+'</td></tr>';
+    });
+    $('history').innerHTML='<div class="metrics">'+combined.map((n,i)=>metric(labels[i],number(n),span)).join('')+'</div>'+
+      '<div class="scroll"><table><thead><tr><th>赛季</th><th>球队</th><th>出场</th><th>场均分</th><th>篮板</th><th>助攻</th><th scope="col">On-Off</th></tr></thead><tbody>'+
+      historyRows.join('')+'</tbody></table></div>'+
+      '<p class="caption">On-Off 为球员在场与离场时球队每百回合净胜分之差。同季转队按球队列出。标有「估算」的行按球员出场且回合数可用的比赛计算，分母为球队进攻回合。条形图中线为 0，缺失用 — 表示。'+
+      ' <a href="https://www.basketball-reference.com/leagues/NBA_'+context.year+'_play-by-play.html">Basketball-Reference 参考表</a> · '+
+      '<a href="https://github.com/llimllib/nba_data/blob/main/docs/DATA_DICTIONARY.md">比赛统计来源</a></p>';
+  } else {
+    $('history').innerHTML='<div class="metrics">'+combined.map((n,i)=>metric(labels[i],number(n),span)).join('')+'</div>'+
+      '<table><thead><tr><th>赛季</th><th>球队</th><th>出场</th><th>场均分</th><th>篮板</th><th>助攻</th></tr></thead><tbody>'+
+      entries.map(([y,s,team,gp,min,pts,reb,ast])=>'<tr><td>'+era(y)+'</td><td>'+esc(catalog.clubs[league][team]?.[0] || team)+'</td><td>'+gp+'</td><td>'+
+        average(pts,gp)+'</td><td>'+average(reb,gp)+'</td><td>'+average(ast,gp)+'</td></tr>').join('')+'</tbody></table>';
+  }
 }
 
 $('season').replaceChildren(...Object.keys(catalog.coverage.NBA).reverse().map(y=>new Option(era(Number(y)),y)));

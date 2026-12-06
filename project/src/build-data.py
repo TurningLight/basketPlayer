@@ -3,6 +3,7 @@ from base64 import b64encode
 from collections import defaultdict
 from datetime import timezone
 import json
+import unicodedata
 from pathlib import Path
 import struct
 import sys
@@ -36,17 +37,26 @@ def write(name, global_name, data):
 
 def stats(league, year, stage, team, person, name, gp, minutes, pts, reb, ast, fgm, fga, ftm, fta, extras):
     row = [str(person), name, int(gp), round(minutes, 1), pts, reb, ast, fgm, fga, ftm, fta, extras]
-    career[league][str(person)].append([year, stage, str(team), *row[2:11]])
+    career[league][str(person)].append([
+        year, stage, str(team), *row[2:11], extras.get('onoff'), extras.get('onoffGames')
+    ])
     return row
 
 
-def bref(year, kind, fields):
+def player_name_key(name):
+    text = unicodedata.normalize('NFKD', name.casefold())
+    return ''.join(c for c in text if c.isalnum())
+
+
+def bref(year, kind, fields, playoffs=False):
     path = cache / 'nba' / f'{kind}-{year}.html'
     if not path.exists():
         return {}
     tree = html.fromstring(path.read_bytes())
     mapped = {}
     table = 'advanced' if kind == 'advanced' else 'pbp_stats'
+    if playoffs:
+        table += '_post'
     for tr in tree.xpath('//*[@id=$table]/tbody/tr', table=table):
         cells = {c.get('data-stat'): c for c in tr}
         def cell(k):
@@ -55,10 +65,34 @@ def bref(year, kind, fields):
         team = cell('team_name_abbr') or cell('team_id')
         if name and team and all(cell(k) for k in fields):
             try:
-                mapped[(name.casefold(), team)] = [float(cell(k)) for k in fields]
+                values = [float(cell(k)) for k in fields]
+                if kind == 'play-by-play':
+                    mapped[(player_name_key(name), team)] = (values[0], int(cell('games') or cell('g')), int(cell('mp').replace(',', '')))
+                else:
+                    mapped[(name.casefold(), team)] = values
             except ValueError:
                 continue
     return mapped
+
+
+def on_off_from_games(player_logs, team_logs):
+    """Use offense possessions and net points in the same games the player appeared in."""
+    rows = db.execute("""
+        select substr(p.game_id,1,3), p.team_id, p.player_id, count(*),
+            sum(p.plus_minus), sum(t.pts-o.pts-p.plus_minus),
+            sum(p.poss), sum(t.poss-p.poss)
+        from read_parquet(?) p
+        join read_parquet(?) t on p.game_id=t.game_id and p.team_id=t.team_id
+        join read_parquet(?) o on t.game_id=o.game_id and t.opp_team_id=o.team_id
+        where substr(p.game_id,1,3) in ('002','004','005')
+            and p.poss between 0 and t.poss and p.plus_minus is not null
+            and t.pts is not null and o.pts is not null
+        group by 1,2,3
+        having sum(p.poss)>0 and sum(t.poss-p.poss)>0
+        """, [player_logs,team_logs,team_logs]).fetchall()
+    return {(stage,team,player): (round(100*(points_on/poss_on-points_off/poss_off),1), games)
+            for stage,team,player,games,points_on,points_off,poss_on,poss_off in rows}
+
 
 
 def nba(year):
@@ -88,7 +122,12 @@ def nba(year):
     for team, record in season_records['regular_season'].items():
         team_history['NBA'][team].append([year,teams[team][0],*record])
     advanced = bref(year, 'advanced', ['bpm','obpm','dbpm'])
-    play = bref(year, 'play-by-play', ['plus_minus_net'])
+    play = {
+        'regular_season': bref(year, 'play-by-play', ['plus_minus_net']),
+        'playoffs': bref(year, 'play-by-play', ['plus_minus_net'], playoffs=True),
+    }
+    computed = on_off_from_games(read('player_game_logs'), read('team_game_logs'))
+    prefixes = {'regular_season':'002','playoffs':'004','play_in':'005'}
     roster = defaultdict(lambda: defaultdict(list))
     for stage,team,pid,gp,minutes,pts,reb,ast,fgm,fga,ftm,fta,fg3m,fg3a,plus in db.execute('''
          select case when game_id like '002%' then 'regular_season'
@@ -102,12 +141,18 @@ def nba(year):
         aliases = {'BKN':'BRK','PHX':'PHO'}
         if year >= 2015:
             aliases['CHA'] = 'CHO'
-        bb = (names[pid].casefold(), aliases.get(teams[team][1],teams[team][1]))
+        bb = (player_name_key(names[pid]), aliases.get(teams[team][1],teams[team][1]))
         extras = {'fg3m':fg3m,'fg3a':fg3a,'pm':plus}
-        if stage == 'regular_season' and bb in advanced:
-            extras.update(zip(('bpm','obpm','dbpm'),advanced[bb]))
-        if stage == 'regular_season' and bb in play:
-            extras['onoff'] = play[bb][0]
+        advanced_key = (names[pid].casefold(), bb[1])
+        if stage == 'regular_season' and advanced_key in advanced:
+            extras.update(zip(('bpm','obpm','dbpm'),advanced[advanced_key]))
+        reference = play.get(stage, {}).get(bb)
+        fallback = computed.get((prefixes[stage],team,pid))
+        # GP and rounded minutes discard published values from a different snapshot or player.
+        if reference and reference[1] == gp and abs(reference[2] - minutes) <= 1:
+            extras['onoff'] = reference[0]
+        elif fallback:
+            extras['onoff'], extras['onoffGames'] = fallback
         roster[stage][team].append(stats('NBA',year,stage,team,pid,names[pid],gp,minutes,pts,reb,ast,fgm,fga,ftm,fta,extras))
     shots = defaultdict(bytearray)
     for game_id, team, person, x, y, value, result in db.execute('''

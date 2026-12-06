@@ -23,7 +23,7 @@ python3 -m http.server 8000 --directory project
 
 数据窗口为 **2010–11 至 2026–27**，快照日期为 **2026 年 11 月 27 日**。包含 NBA 30 支球队和 CBA 21 支曾参赛球队（含八一队）。轮换名单纳入所选球队、赛季和赛段中有正式出场记录的球员。两联盟共有 15,505 条常规赛球员—球队—赛季记录，NBA 逐次投篮数据约 357 万条。
 
-NBA 的 BPM 和 On-Off 按可用赛季显示，Actual EPM 提供发布方入口。场馆外观由建筑轮廓生成，部分 CBA 比赛的实际馆址及逐场票价仍待补齐。北京北汽对上海久事的历史票档可用于体验预算筛选。
+NBA On-Off 覆盖全部 9,997 条常规赛球员—球队—赛季记录，其中 9,453 条直接对应 Basketball-Reference 的赛季 Play-by-Play 表，544 条为同场统计估算。季后赛覆盖 3,421 / 3,424 条，附加赛覆盖 545 / 545 条；估算值标注来源，无法计算的记录保留缺失。BPM 按可用赛季显示，Actual EPM 提供发布方入口。详见 [On-Off 补齐与核验](proof-material/M4-On-Off补齐与核验.md)。场馆外观由建筑轮廓生成，部分 CBA 比赛的实际馆址及逐场票价仍待补齐。北京北汽对上海久事的历史票档可用于体验预算筛选。
 
 主要来源包括 NBA Stats 数据归档、CBA 联赛数据中心、Basketball-Reference、NASA Blue Marble 和 OpenStreetMap。具体来源、统计口径及核验样例见 [M3 原型与数据核验](proof-material/M3-原型与数据核验.md)。
 
