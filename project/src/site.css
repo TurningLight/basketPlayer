@@ -36,9 +36,6 @@ input{background:#24212b;color:var(--fg);border:1px solid #605869;border-radius:
 .pin.cluster[aria-pressed=true]{background:#f9eed8}
 .roster button{white-space:nowrap}
 [hidden]{display:none!important}
-.arena-model{margin-top:16px}
-.arena-model summary{cursor:pointer;color:var(--gold);font-weight:700}
-.arena-model canvas{display:block;width:100%;height:auto;margin:8px 0;border:1px solid var(--line)}
 #budget{width:112px}
 .team-history{margin-top:12px}
 .team-history summary{cursor:pointer;color:var(--gold);font-weight:700}

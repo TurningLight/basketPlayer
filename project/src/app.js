@@ -344,9 +344,7 @@ function renderGame(game) {
       (limit===''?'历史参考票档':'预算内历史参考票档')+' · '+
       (prices.length ? prices.map(number).join(' / ')+' 元' : '无符合预算的票档')+'</p>':'')+
     '<div class="actions"><a href="'+source+'" target="_blank" rel="noreferrer">赛事'+(beijing?'与票价':'来源')+' ↗</a>'+
-    (venue==='Chase Center'?'<a href="https://www.chasecenter.com/plan-your-visit/transportation/venue-maps/" target="_blank" rel="noreferrer">场馆与 3D 座位 ↗</a>':'')+
     '<a href="#rotation">赛季轮换阵容 ↓</a></div>';
-  if (venue && footprints[venue]) mountVenue(box,venue);
 }
 
 function rosterRows() {return season.roster[stage()]?.[selected] || []}
