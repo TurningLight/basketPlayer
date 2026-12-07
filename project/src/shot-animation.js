@@ -12,29 +12,6 @@ function decodeShots(encoded) {
   return shots;
 }
 
-// One illustrative launch site per reported group, never inferred player coordinates.
-function cbaShotSummary(made, attempts, zones) {
-  if (!Number.isInteger(attempts) || !Number.isInteger(made) ||
-      made < 0 || made > attempts || attempts <= 0) return [];
-  const sites={'篮下限制区':[2,7], '中距离及其他两分':[-10,17], '三分':[13,27]};
-  let groups=Object.entries(zones || {}).filter(([label])=>sites[label]);
-  let restMade=made, restAttempts=attempts;
-  for (const [, [m,a]] of groups) { restMade-=m; restAttempts-=a; }
-  if (restMade<0 || restAttempts<restMade || groups.some(([, [m,a]])=>m<0 || m>a)) {
-    groups=[]; restMade=made; restAttempts=attempts;
-  }
-  if (restAttempts) groups.push(['未分区',[restMade,restAttempts]]);
-  const shots=[];
-  for (const [label,[m,a]] of groups) {
-    const [x,y]=sites[label] || [0,19];
-    for (let i=0;i<a;i++) {
-      const hit=Math.floor((i+1)*m/a)>Math.floor(i*m/a);
-      shots.push([x,y,hit,label==='三分',label,(i+.5)/a]);
-    }
-  }
-  return shots.sort((a,b)=>a[5]-b[5]);
-}
-
 function mountShotAnimation(panel, shots) {
   const canvas = panel.querySelector('canvas');
   const play = panel.querySelector('[data-play]');
@@ -285,8 +262,7 @@ function mountShotAnimation(panel, shots) {
 
   function restart() {
     cancelAnimationFrame(frame);
-    slice=shots.filter(shot=>filter.value==='all' || (shot[4] ? shot[4]===filter.value :
-      (filter.value==='three'?shot[3]:!shot[3])));
+    slice=shots.filter(shot=>filter.value==='all' || (filter.value==='three'?shot[3]:!shot[3]));
     launchMs=Math.max(42, Math.min(180, 10000/Math.max(1,slice.length)));
     zoom=1;
     for (const [x,y] of slice) {

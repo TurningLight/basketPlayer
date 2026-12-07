@@ -43,11 +43,13 @@ for (let year = 2011; year <= 2027; year++) {
   }
 }
 assert.equal(checked, Object.values(career).reduce((n, rows) => n + rows.length, 0));
-assert.deepEqual(counts, {
-  playoffs: {direct: 3349, estimated: 72, missing: 3},
-  regular_season: {direct: 9453, estimated: 544, missing: 0},
-  play_in: {direct: 0, estimated: 545, missing: 0}
-});
+const catalog = load('catalog.js', 'catalog');
+const expectedRegular = Object.values(catalog.coverage.NBA).reduce((n, row) => n + row[1], 0);
+assert.equal(counts.regular_season.direct + counts.regular_season.estimated, expectedRegular);
+assert.equal(counts.regular_season.missing, 0);
+assert.equal(counts.play_in.missing, 0);
+assert.ok(counts.regular_season.direct > 0 && counts.regular_season.estimated > 0);
+assert.equal(counts.playoffs.missing, 3);
 assert.deepEqual(missing.sort(), [
   '2011/playoffs/1610612757/2853',
   '2014/playoffs/1610612744/203517',

@@ -1,0 +1,25 @@
+{
+  "model": "depth-anything/Depth-Anything-V2-Small-hf",
+  "modelRevision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+  "modelPage": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf",
+  "modelLicense": "Apache-2.0",
+  "type": "monocular relative inverse-depth estimate, white near",
+  "sourceSha256": "7907fb23489fd014a44d47770968a668b436c5a7475b684d49d5c627092755e9",
+  "sourceDimensions": [
+    8640,
+    5760
+  ],
+  "depthDimensions": [
+    768,
+    512
+  ],
+  "inferenceSeconds": 2.76,
+  "normalizationPercentiles": [
+    0.006082577677443623,
+    4.867126369476317
+  ],
+  "textureProcessing": "Photographic colour unchanged; downsampling only. No generated people, faces, hidden surfaces, or inpainting.",
+  "limitations": "Estimated 2.5D front surface, not metric geometry, photogrammetry, a 360 capture, or a complete rigged model. Camera travel must stay bounded to avoid stretching at occlusions.",
+  "sha256": "6096cebdf1575057bd95cf39e50615bc58a89668ac880a1c9675dc5b89bc22da",
+  "metadata": "Source/computation provenance embedded in JPEG COM or PNG text, without changing decoded pixels."
+}

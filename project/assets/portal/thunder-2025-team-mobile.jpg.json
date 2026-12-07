@@ -1,0 +1,20 @@
+{
+  "origin": "https://media.zenfs.com/en/thunder_wire_usa_today_sports_articles_686/ad727ce60917e113e89d877b4e5e624e",
+  "sourcePage": "https://sports.yahoo.com/article/photos-best-images-thunders-2025-072446227.html",
+  "credit": "Kyle Terada / Imagn Images",
+  "eventDate": "2025-06-22",
+  "event": "Oklahoma City Thunder lift the Larry O’Brien Championship Trophy after Game 7, Paycom Center",
+  "sourceDimensions": [
+    8640,
+    5760
+  ],
+  "dimensions": [
+    1920,
+    1280
+  ],
+  "sourceFileSha256": "7907fb23489fd014a44d47770968a668b436c5a7475b684d49d5c627092755e9",
+  "sha256": "12c5498f22c3d6cb4c54c52f1a1f8ec788741b7f66fc6268f7d8b67bc967a4f4",
+  "processing": "Lanczos downsample from high-resolution original, JPEG re-encode. No generative upscaling, inpainting, face changes, invented background or added people. Display geometry separately uses estimated relative depth.",
+  "rights": "Copyright original rights holder. No redistribution licence asserted.",
+  "metadata": "Source/computation provenance embedded in JPEG COM or PNG text, without changing decoded pixels."
+}

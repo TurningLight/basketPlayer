@@ -1,7 +1,6 @@
-"""Convert the saved league responses into offline browser data files."""
+"""Convert NBA archive responses into offline browser data files."""
 from base64 import b64encode
 from collections import defaultdict
-from datetime import timezone
 import json
 import unicodedata
 from pathlib import Path
@@ -17,16 +16,16 @@ output = project / 'data'
 output.mkdir(exist_ok=True)
 db = duckdb.connect()
 db.execute("SET TimeZone='UTC'")
-clubs = {'NBA': {}, 'CBA': {}}
-manifest = {'NBA': {}, 'CBA': {}}
+clubs = {'NBA': {}}
+manifest = {'NBA': {}}
 venues = Path(__file__).with_name('venues.tsv')
 for line in venues.read_text().splitlines():
     league, tid, name, city, venue, lon, lat = line.split('\t')
-    logo = f'{tid}.' + ('svg' if league == 'NBA' else 'png')
+    logo = f'{tid}.svg'
     clubs[league][tid] = [name, city, venue, float(lon), float(lat),
                          logo if (project / 'assets' / logo).is_file() else None]
-career = {'NBA': defaultdict(list), 'CBA': defaultdict(list)}
-team_history = {'NBA': defaultdict(list), 'CBA': defaultdict(list)}
+career = {'NBA': defaultdict(list)}
+team_history = {'NBA': defaultdict(list)}
 
 
 def write(name, global_name, data):
@@ -170,73 +169,9 @@ def nba(year):
                              sum(len(x)//5 for x in shots.values())]
 
 
-def cba(year):
-    start=year-1
-    cba_cache=cache/'cba'
-    def load(stem):
-        return json.loads((cba_cache/f'{stem}.json').read_text())
-    stages={1:'regular_season',2:'playoffs'}
-    teams={}
-    roster=defaultdict(dict)
-    games={}
-    misses=[]
-    records={}
-    expected_regular_teams=next((r['value'] for r in load(f'count-{start}') if r['key']=='1'),None)
-    for stage_id,stage in stages.items():
-        source_teams=load(f'teams-{start}-{stage_id}')['records']
-        for team_row in source_teams:
-            if not team_row.get('teamId'):
-                continue
-            team=str(team_row['teamId'])
-            teams.setdefault(team,[team_row['teamName'],team_row['teamName']])
-            records.setdefault(stage,{})[team]=[team_row['winNum'],team_row['lossNum']]
-            try:
-                rp=load(f'roster-{start}-{stage_id}-{team}')
-                sp=load(f'schedule-{start}-{stage_id}-{team}')
-            except FileNotFoundError:
-                misses.append([stage,team])
-                continue
-            assert len(rp['records']) == int(rp['total'])
-            assert len(sp['records']) == int(sp['total'])
-            rows=[]
-            for r in rp['records']:
-                if not r.get('playerTimes') or not r.get('playerId') or str(r.get('teamId')) != team:
-                    continue
-                metrics={}
-                for label,a,m in [('篮下限制区','fieldGoalsAtRimAttempted','fieldGoalsAtRimMade'),
-                                  ('中距离及其他两分','fieldGoalsMidRangeAttempted','fieldGoalsMidRangeMade'),
-                                  ('三分','threePointAttempted','threePointGoals')]:
-                    if r.get(a) and r.get(m) is not None:
-                        metrics[label]=[int(r[m]),int(r[a])]
-                rows.append(stats('CBA',year,stage,team,r['playerId'],r['cnAlias'],r['playerTimes'],(r['seconds'] or 0)/60,
-                     r['points'],r['rebounds'],r['assists'],r['fieldGoals'],r['fieldGoalsAttempted'],r['freeThrows'],r['freeThrowsAttempted'],
-                     {'zones':metrics}))
-            roster[stage][team]=sorted(rows,key=lambda r:-r[3])
-            for g in sp['records']:
-                host,guest=str(g['homeTeamId']),str(g['visitingTeamId'])
-                if host=='None' or guest=='None':
-                    continue
-                date=g.get('date') or (g.get('scheduleTime') or '')[:10]
-                when=(g['scheduleTime'].replace(' ','T')+'+08:00') if g.get('scheduleTime') else None
-                hp,ap=(g.get('points'),g.get('acrossPoints')) if g.get('type')==0 else (g.get('acrossPoints'),g.get('points'))
-                final=g.get('result') in (0,1) and hp is not None and ap is not None and hp!=ap
-                venue='五棵松体育馆' if date=='2025-02-27' and host=='29115' and guest=='29125' else None
-                gid=str(g['scheduleId'])
-                candidate=[gid,stage,date,when,host,guest,hp if final else None,ap if final else None,venue,None,'final' if final else 'scheduled',False]
-                if gid not in games or (not games[gid][10]=='final' and final):
-                    games[gid]=candidate
-    for team, record in records['regular_season'].items():
-        team_history['CBA'][team].append([year,teams[team][0],*record])
-    assert expected_regular_teams in (None,len(records['regular_season'])), (year,expected_regular_teams,len(records['regular_season']))
-    write(f'CBA-{year}', 'seasonData', {'teams':teams,'games':sorted(games.values(),key=lambda g:(g[2],g[0])),
-                                       'roster':roster,'records':records,'missing':misses})
-    manifest['CBA'][year]=[len(records['regular_season']),sum(len(x) for x in roster['regular_season'].values()),len(games),len(misses)]
-
-
 for year in range(2011,2028):
     nba(year)
-    cba(year)
-    print(year,manifest['NBA'][year],manifest['CBA'][year],flush=True)
+    print(year,manifest['NBA'][year],flush=True)
 for league in clubs:
     write(f'{league}-career', 'careerData', career[league])
     write(f'{league}-history', 'teamHistory', team_history[league])

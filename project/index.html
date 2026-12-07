@@ -1,37 +1,19 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Court Atlas · 篮球赛事地图</title><link rel="stylesheet" href="src/site.css?v=venue-removed-1"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#03070c"><meta name="description" content="Court Atlas 篮球数据入口：我的主队与赛事总览。"><title>Court Atlas · 篮球世界</title><link rel="preload" href="assets/portal/thunder-2025-team-4k.jpg" as="image" media="(min-width:700px)"><link rel="preload" href="assets/portal/thunder-2025-team-mobile.jpg" as="image" media="(max-width:699px)"><link rel="stylesheet" href="src/portal.css?v=depth-hd-1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 29L15 21L23 24L34 10' fill='none' stroke='%23e6d1a3' stroke-width='4'/%3E%3C/svg%3E"></head>
 <body>
-<header><a class="wordmark" href="#atlas"><strong>COURT<span> ATLAS</span></strong></a><nav aria-label="页面导航"><a href="#atlas">主场地图</a><a href="#matches">赛程与战绩</a><a href="#rotation">轮换阵容</a></nav></header>
-<main>
-<section class="sect" id="atlas">
-  <div class="titleline"><h1>主场地图</h1><div class="buttons" id="league"><button data-league="NBA">NBA · 美国及多伦多</button><button data-league="CBA">CBA · 中国</button></div></div>
-  <div class="atlas">
-    <div class="geo" id="geo"><canvas id="map" aria-label="球队主场卫星地图"></canvas><div class="pinlayer" id="pins"></div><a class="attribution" href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/">NASA Blue Marble · 2004 年 7 月</a></div>
-    <aside class="aside">
-      <label for="season">赛季</label><select id="season"></select>
-      <label for="team">球队</label><select id="team"></select>
-      <div id="detail" aria-live="polite"></div>
-    </aside>
-  </div>
-</section>
-<section class="slab" id="matches">
-  <div class="titleline"><h2>赛程与战绩</h2><p id="record" class="stage-label"></p></div>
-  <div class="band">
-    <div class="box">
-      <div class="filters"><label>赛段 <select id="stage"><option value="regular_season">常规赛</option><option value="playoffs">季后赛</option><option value="play_in">附加赛</option></select></label><label>场地 <select id="home"><option value="">全部</option><option value="home">主场</option><option value="away">客场</option><option value="neutral">中立</option></select></label></div>
-      <div class="filters"><label>起始 <input id="from" type="date"></label><label>结束 <input id="to" type="date"></label></div>
-      <div class="filters" id="budgetRow"><label>门票预算（元） <input id="budget" type="number" min="0" placeholder="不限"></label></div><div id="games" class="game-list" aria-label="比赛列表"></div>
-    </div>
-    <div id="game" class="box" aria-live="polite"></div>
-  </div>
-  <details id="teamHistory" class="box team-history"><summary>历年常规赛战绩</summary><div id="pastRecords" class="scroll"></div></details>
-</section>
-<section class="slab" id="rotation">
-  <div class="titleline"><h2>轮换阵容</h2><label>球员 <select id="person"></select></label></div>
-  <div class="box scroll roster" id="roster"></div>
-</section>
-<section id="profile" class="sect" hidden><div class="matchline"><h2>球员档案</h2><a href="#rotation">↑ 返回轮换阵容</a></div><div id="player"></div></section>
+<main class="portal" aria-labelledby="portalTitle">
+  <h1 id="portalTitle" class="sr-only">Court Atlas · 篮球数据入口</h1>
+  <div class="portal-atmosphere" aria-hidden="true"></div>
+  <img id="portalFallback" class="portal-subject" srcset="assets/portal/thunder-2025-team-mobile.jpg 1920w, assets/portal/thunder-2025-team-4k.jpg 4096w" sizes="100vw" src="assets/portal/thunder-2025-team-4k.jpg" alt="" fetchpriority="high">
+  <canvas id="portalScene" aria-label="雷霆队2025年夺冠举杯高清实拍的估计深度立体展示，可拖动环视，方向键浏览，加减键缩放，Home复位" role="region" tabindex="0" aria-describedby="panoramaHint"></canvas>
+  <div class="portal-vignette" aria-hidden="true"></div>
+  <header class="portal-header"><div class="portal-brand"><svg width="31" height="31" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M3 23 11 15l7 4L27 7" stroke="currentColor" stroke-width="2"/><path d="M3 29h24" stroke="currentColor" stroke-width="1"/></svg><span>Court Atlas</span></div><span class="portal-season">2025 · OKLAHOMA CITY</span></header>
+  <p id="panoramaHint" class="panorama-hint"><span class="desktop-hint">拖动浏览现场 · 滚轮缩放</span><span class="mobile-hint">左右拖动浏览现场 · 双指缩放</span></p>
+  <nav class="portal-actions" aria-label="选择入口">
+    <a id="myTeamEntry" class="portal-button" href="my-team.html"><span>我的主队</span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+    <a id="eventsEntry" class="portal-button" href="events.html"><span>赛事总览</span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+  </nav>
+  <footer class="portal-footer"><span>OKLAHOMA CITY THUNDER <span class="footer-divider">/</span> 2025.06.22 冠军现场 · 实拍深度视差</span><span>Kyle Terada / Imagn Images <span class="footer-divider">·</span> <a href="https://sports.yahoo.com/article/photos-best-images-thunders-2025-072446227.html" target="_blank" rel="noopener noreferrer">实拍来源 ↗</a></span></footer>
 </main>
-<script src="data/catalog.js?v=onoff-1"></script><script src="src/border.js?v=onoff-1"></script><script src="src/shot-animation.js?v=onoff-1"></script><script src="src/app.js?v=venue-removed-1"></script>
+<script src="src/portal-entry.js?v=depth-hd-1"></script><script type="module" src="src/portal-scene.js?v=depth-hd-1" onerror="document.documentElement.dataset.renderer='fallback'"></script>
 </body></html>

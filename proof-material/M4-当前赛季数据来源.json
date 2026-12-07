@@ -1,0 +1,55 @@
+{
+  "retrievedOn": "2026-12-06",
+  "gameDatesThrough": "2026-12-04",
+  "objects": [
+    {
+      "kind": "player_game_logs",
+      "url": "https://basketball-data.billmill.org/nba/stats/player_game_logs/season=2027/data.parquet",
+      "bytes": 571406,
+      "lastModified": "Sat, 05 Dec 2026 16:45:02 GMT",
+      "sha256": "b33b7e26f379dadb55957caff86b55b7d2e705715958ede765fb7214a8679966"
+    },
+    {
+      "kind": "team_game_logs",
+      "url": "https://basketball-data.billmill.org/nba/stats/team_game_logs/season=2027/data.parquet",
+      "bytes": 64645,
+      "lastModified": "Sat, 05 Dec 2026 16:45:02 GMT",
+      "sha256": "f32dd11b29be3392716adb0bcfaca84021de1af18ad002ff6942a1086fa357af"
+    },
+    {
+      "kind": "player_seasons",
+      "url": "https://basketball-data.billmill.org/nba/stats/player_seasons/season=2027/data.parquet",
+      "bytes": 7792,
+      "lastModified": "Sat, 05 Dec 2026 16:45:02 GMT",
+      "sha256": "51aba3f303005d1a23d1e0f829d6d3d028d065e5ba8bde22c4efa768fac12db1"
+    },
+    {
+      "kind": "team_seasons",
+      "url": "https://basketball-data.billmill.org/nba/stats/team_seasons/season=2027/data.parquet",
+      "bytes": 2415,
+      "lastModified": "Sat, 05 Dec 2026 16:45:02 GMT",
+      "sha256": "57893d049ba4566843051f8c0b919cd837fe85219cd3dd207fdeb6c0b81f6a2f"
+    },
+    {
+      "kind": "games",
+      "url": "https://basketball-data.billmill.org/nba/stats/games/season=2027/data.parquet",
+      "bytes": 3649,
+      "lastModified": "Sat, 05 Dec 2026 16:45:02 GMT",
+      "sha256": "77011c2729a6802107c0f8f9428fc3637a4970581dbae6f413f16e5fa0ee4c11"
+    },
+    {
+      "kind": "game_events",
+      "url": "https://basketball-data.billmill.org/nba/stats/game_events/season=2027/data.parquet",
+      "bytes": 3485735,
+      "lastModified": "Sat, 05 Dec 2026 16:45:02 GMT",
+      "sha256": "8266a9803c2705af60a53b370bebae371b19ab98ff32ff39580a1c16ff8c1c31"
+    },
+    {
+      "kind": "schedule",
+      "url": "https://basketball-data.billmill.org/nba/stats/schedule/season=2027/data.parquet",
+      "bytes": 17681,
+      "lastModified": "Sat, 05 Dec 2026 16:45:02 GMT",
+      "sha256": "ec95719ddea94682fdafa32e985d87863e0e040ae251e7177a113f83d521dfd9"
+    }
+  ]
+}

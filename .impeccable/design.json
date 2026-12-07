@@ -1,0 +1,641 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T06:20:32.313326+00:00",
+  "title": "Design System: Court Atlas",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Pale teal"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Near-black ground"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Dark panel"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised"
+      },
+      "active": {
+        "role": "neutral",
+        "displayName": "Active"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule"
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control"
+      },
+      "control-hover": {
+        "role": "neutral",
+        "displayName": "Control hover"
+      },
+      "selected-border": {
+        "role": "neutral",
+        "displayName": "Selected border"
+      },
+      "forecast-field": {
+        "role": "neutral",
+        "displayName": "Forecast field"
+      },
+      "cutoff": {
+        "role": "neutral",
+        "displayName": "Cutoff"
+      },
+      "zero-line": {
+        "role": "neutral",
+        "displayName": "Zero line"
+      },
+      "win-text": {
+        "role": "data",
+        "displayName": "Win text"
+      },
+      "win-bg": {
+        "role": "data",
+        "displayName": "Win bg"
+      },
+      "loss-text": {
+        "role": "data",
+        "displayName": "Loss text"
+      },
+      "loss-bg": {
+        "role": "data",
+        "displayName": "Loss bg"
+      },
+      "shot-ground": {
+        "role": "neutral",
+        "displayName": "Shot ground"
+      },
+      "shot-control": {
+        "role": "neutral",
+        "displayName": "Shot control"
+      },
+      "shot-ink": {
+        "role": "neutral",
+        "displayName": "Shot ink"
+      },
+      "shot-border": {
+        "role": "neutral",
+        "displayName": "Shot border"
+      },
+      "shot-accent": {
+        "role": "neutral",
+        "displayName": "Shot accent"
+      },
+      "onoff-positive": {
+        "role": "data",
+        "displayName": "Onoff positive"
+      },
+      "onoff-negative": {
+        "role": "data",
+        "displayName": "Onoff negative"
+      },
+      "team-1610612737": {
+        "role": "data",
+        "displayName": "亚特兰大老鹰 series"
+      },
+      "team-1610612738": {
+        "role": "data",
+        "displayName": "波士顿凯尔特人 series"
+      },
+      "team-1610612739": {
+        "role": "data",
+        "displayName": "克利夫兰骑士 series"
+      },
+      "team-1610612740": {
+        "role": "data",
+        "displayName": "新奥尔良鹈鹕 series"
+      },
+      "team-1610612741": {
+        "role": "data",
+        "displayName": "芝加哥公牛 series"
+      },
+      "team-1610612742": {
+        "role": "data",
+        "displayName": "达拉斯独行侠 series"
+      },
+      "team-1610612743": {
+        "role": "data",
+        "displayName": "丹佛掘金 series"
+      },
+      "team-1610612744": {
+        "role": "data",
+        "displayName": "金州勇士 series"
+      },
+      "team-1610612745": {
+        "role": "data",
+        "displayName": "休斯敦火箭 series"
+      },
+      "team-1610612746": {
+        "role": "data",
+        "displayName": "洛杉矶快船 series"
+      },
+      "team-1610612747": {
+        "role": "data",
+        "displayName": "洛杉矶湖人 series"
+      },
+      "team-1610612748": {
+        "role": "data",
+        "displayName": "迈阿密热火 series"
+      },
+      "team-1610612749": {
+        "role": "data",
+        "displayName": "密尔沃基雄鹿 series"
+      },
+      "team-1610612750": {
+        "role": "data",
+        "displayName": "明尼苏达森林狼 series"
+      },
+      "team-1610612751": {
+        "role": "data",
+        "displayName": "布鲁克林篮网 series"
+      },
+      "team-1610612752": {
+        "role": "data",
+        "displayName": "纽约尼克斯 series"
+      },
+      "team-1610612753": {
+        "role": "data",
+        "displayName": "奥兰多魔术 series"
+      },
+      "team-1610612754": {
+        "role": "data",
+        "displayName": "印第安纳步行者 series"
+      },
+      "team-1610612755": {
+        "role": "data",
+        "displayName": "费城76人 series"
+      },
+      "team-1610612756": {
+        "role": "data",
+        "displayName": "菲尼克斯太阳 series"
+      },
+      "team-1610612757": {
+        "role": "data",
+        "displayName": "波特兰开拓者 series"
+      },
+      "team-1610612758": {
+        "role": "data",
+        "displayName": "萨克拉门托国王 series"
+      },
+      "team-1610612759": {
+        "role": "data",
+        "displayName": "圣安东尼奥马刺 series"
+      },
+      "team-1610612760": {
+        "role": "data",
+        "displayName": "俄克拉荷马城雷霆 series"
+      },
+      "team-1610612761": {
+        "role": "data",
+        "displayName": "多伦多猛龙 series"
+      },
+      "team-1610612762": {
+        "role": "data",
+        "displayName": "犹他爵士 series"
+      },
+      "team-1610612763": {
+        "role": "data",
+        "displayName": "孟菲斯灰熊 series"
+      },
+      "team-1610612764": {
+        "role": "data",
+        "displayName": "华盛顿奇才 series"
+      },
+      "team-1610612765": {
+        "role": "data",
+        "displayName": "底特律活塞 series"
+      },
+      "team-1610612766": {
+        "role": "data",
+        "displayName": "夏洛特黄蜂 series"
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Charcoal working sheet"
+      },
+      "portal-ground": {
+        "role": "neutral",
+        "displayName": "Portal midnight stage",
+        "scope": "portal only"
+      },
+      "portal-ink": {
+        "role": "neutral",
+        "displayName": "Portal warm ink",
+        "scope": "portal only"
+      },
+      "portal-muted": {
+        "role": "neutral",
+        "displayName": "Portal credits",
+        "scope": "portal only"
+      },
+      "portal-gold": {
+        "role": "secondary",
+        "displayName": "Portal trophy gold",
+        "scope": "portal only"
+      },
+      "portal-action-ink": {
+        "role": "neutral",
+        "displayName": "Portal entrance ink",
+        "scope": "portal only"
+      },
+      "portal-glass": {
+        "role": "neutral",
+        "displayName": "Portal transparent entrance",
+        "scope": "portal only"
+      },
+      "portal-glass-hover": {
+        "role": "neutral",
+        "displayName": "Portal entrance hover",
+        "scope": "portal only"
+      },
+      "portal-glass-focus": {
+        "role": "neutral",
+        "displayName": "Portal entrance focus",
+        "scope": "portal only"
+      },
+      "portal-edge": {
+        "role": "neutral",
+        "displayName": "Portal entrance edge",
+        "scope": "portal only"
+      },
+      "portal-edge-hover": {
+        "role": "neutral",
+        "displayName": "Portal hover edge",
+        "scope": "portal only"
+      },
+      "portal-divider": {
+        "role": "neutral",
+        "displayName": "Portal credit divider",
+        "scope": "portal only"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Visible page headings; 22px desktop and 20px mobile. Standings heading is visually hidden."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default reading and controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Labels and context."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Axes, table labels, qualifiers."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Summary statistics."
+      },
+      "favorite-score": {
+        "displayName": "Favorite Score",
+        "purpose": "Favourite cumulative score; team colour at runtime."
+      },
+      "portal-action": {
+        "displayName": "Portal Action",
+        "purpose": "Portal entrance, desktop only."
+      },
+      "portal-action-mobile": {
+        "displayName": "Portal Action Mobile",
+        "purpose": "Portal entrance at 700px and below."
+      },
+      "portal-brand": {
+        "displayName": "Portal Brand",
+        "purpose": "Portal wordmark, desktop."
+      },
+      "portal-brand-mobile": {
+        "displayName": "Portal Brand Mobile",
+        "purpose": "Portal wordmark at 700px and below."
+      },
+      "portal-brand-small": {
+        "displayName": "Portal Brand Small",
+        "purpose": "Portal wordmark at 390px and below."
+      }
+    },
+    "shadows": [
+      {
+        "name": "chart-tooltip",
+        "value": "0 3px 12px #0002",
+        "purpose": "Transient chart tooltip."
+      },
+      {
+        "name": "settings-dialog",
+        "value": "0 20px 70px #00000055",
+        "purpose": "Native dark settings modal; backdrop is #000000a6."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "background .16s, border-color .16s",
+        "purpose": "Neutral control hover transitions."
+      },
+      {
+        "name": "series-state",
+        "value": "opacity .12s, stroke-width .12s",
+        "purpose": "Chart series emphasis."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition: none !important; scroll-behavior: auto",
+        "purpose": "Applied under prefers-reduced-motion: reduce."
+      },
+      {
+        "name": "portal-entrance",
+        "value": "background .22s, border-color .22s, transform .22s; hover translateY(-3px); arrow translateX(4px)",
+        "purpose": "Portal only; reduced motion removes transition and transforms."
+      },
+      {
+        "name": "portal-scene",
+        "value": "40fps ceiling; pixel ratio capped at 2.5 desktop / 2 below 700px; maximum device texture anisotropy; pointer smoothing .035; camera parallax .12/.06; idle amplitudes .045/.015 at .17/.25 radians per second",
+        "purpose": "Authentic high-resolution photograph on an estimated 2.5D depth-displaced mesh; reduced motion stops automatic camera motion and renders active input immediately; hidden documents suspend draws."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-sheet",
+        "value": "min-width: 1640px"
+      },
+      {
+        "name": "wide-columns",
+        "value": "min-width: 1450px"
+      },
+      {
+        "name": "compact-desktop",
+        "value": "max-width: 1150px"
+      },
+      {
+        "name": "forecast-column",
+        "value": "max-width: 1100px"
+      },
+      {
+        "name": "two-row-navigation",
+        "value": "max-width: 1000px"
+      },
+      {
+        "name": "stacked-analysis",
+        "value": "max-width: 900px"
+      },
+      {
+        "name": "mobile",
+        "value": "max-width: 650px"
+      },
+      {
+        "name": "portal-mobile",
+        "value": "max-width: 700px"
+      },
+      {
+        "name": "portal-small",
+        "value": "max-width: 390px"
+      },
+      {
+        "name": "portal-short-desktop",
+        "value": "max-height: 540px and min-width: 701px"
+      },
+      {
+        "name": "portal-scene-mobile",
+        "value": "width < 700px; mobile colour texture, pixel ratio cap 2, wider estimated-depth photo browsing window"
+      }
+    ],
+    "portalRendering": {
+      "scope": "portal only",
+      "asset": "project/assets/portal/thunder-2025-team-4k.jpg",
+      "provenance": {
+        "sourcePage": "https://sports.yahoo.com/article/photos-best-images-thunders-2025-072446227.html",
+        "sourceGalleryDate": "2025-06-23",
+        "credit": "Kyle Terada / Imagn Images",
+        "eventDate": "2025-06-22",
+        "event": "Thunder team trophy celebration after Game 7, Paycom Center",
+        "sourceDimensions": [
+          8640,
+          5760
+        ],
+        "dimensions": [
+          4096,
+          2731
+        ],
+        "mobileDimensions": [
+          1920,
+          1280
+        ],
+        "sourceOriginal": "other/M4-portal/team-lift-hd-candidate.jpg",
+        "savedGallery": "other/M4-portal/hd-gallery.html",
+        "processing": "Lanczos downsample and JPEG re-encode from high-resolution original; no generative upscale, inpainting, face changes, invented background, or added people. The old 720x480 served asset was removed.",
+        "hashRecord": "project/assets/portal/thunder-2025-team-4k.jpg.json, thunder-2025-team-mobile.jpg.json, and thunder-2025-team-depth.png.json record source and derivative SHA-256 hashes separately. Current derivatives are downsampled images, not pixel-identical source copies. Embedded provenance metadata does not change the decoded derivative pixels.",
+        "rights": "Copyright remains with original rights holders; attribution does not assert a redistribution licence."
+      },
+      "atmosphere": "Matching 4K or mobile event photograph, centre/cover; inset:-20px; filter:blur(18px) brightness(.32)",
+      "vignetteStops": [
+        "#03070c38",
+        "#03070c70",
+        "#03070cf0",
+        "#03070c88",
+        "#03070c55",
+        "#03070c35",
+        "#03070c66"
+      ],
+      "selection": "background:#74613d;color:#fff",
+      "glass": "backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)",
+      "mesh": "PlaneGeometry(1,1,384,256), 98,945 vertices; 768x512 monocular relative inverse-depth texture drives z up to .55 scene units; xy *= 1-z/8.2 preserves reference-view composition; source aspect ratio preserved; edge alpha fades over .025 UV units. Replaces the old arbitrary horizontal arc.",
+      "camera": "PerspectiveCamera field of view 42; initial position (0,.1,8.2); view target (pan,.08,0).",
+      "responsiveComposition": {
+        "desktop": "baseWidth=max(worldWidth*1.05,worldHeight*.98*imageAspect); top-aligned subject placement",
+        "mobile": "width < 700px; baseWidth=max(worldWidth*2.15,worldHeight*.64*imageAspect); mesh y=.35; horizontal pan within photo bounds"
+      },
+      "interaction": "Drag to pan; wheel and two-finger pinch to zoom; ArrowLeft/ArrowRight to browse; +/= and - to zoom; Home and double-click reset; zoom .65–1.75. Canvas has a gold focus-visible outline.",
+      "fallback": "Same photograph at width/height:100%, object-fit:cover, object-position:50% 0; atmosphere, vignette, both native entrances, and source credit remain; browsing hint hidden.",
+      "credit": "11px Kyle Terada / Imagn Images credit and underlined Thunder Wire / Yahoo Sports gallery source link; footer says 实拍深度视差; link has 2px gold focus outline, offset 4px; mobile footer stacks into two centred lines.",
+      "limitations": "Bounded estimated 2.5D visible surface from one authentic photograph; hidden surfaces and backs cannot be recovered. No measured metric geometry, calibrated multi-view reconstruction, complete character model, true 360-degree capture, skeletal animation, or video playback. Rendered occlusion stretching and cropping remain unverified.",
+      "reviewEvidence": {
+        "location": "other/M4-portal/",
+        "status": "Current limited source-and-asset review found no material issue in provenance, caption, dimensions, hashes, generated-page consistency, shader, or loading scope. No current browser capture reviewed; authorization pending. Cropping, occlusion, stretching, runtime performance, and interactions remain unverified. No current interface ship verdict or user visual acceptance.",
+        "checks": "check-hd-depth.py covers texture dimensions, file hashes, non-flat depth, reference-view projection, differential parallax, and generated-page consistency; node syntax and diff checks are static evidence, not rendered verification.",
+        "detector": "hd-depth-detector.json ran once: one font-stack normalized-string warning and two selection-colour advisories; no new font family introduced. No rerun or zero-finding claim.",
+        "historicalEvidence": "desktop.png, mobile.png, tablet.png, wide.png, reduced-motion.png, fallback.png, events-desktop.png, events-mobile.png, pan-drag.png, mobile-pan.png, check-panorama.cjs/check-portal.cjs results, and prior ship reviews predate the high-resolution depth revision; do not reuse them as current captures or acceptance."
+      },
+      "mobileAsset": "project/assets/portal/thunder-2025-team-mobile.jpg",
+      "depthAsset": "project/assets/portal/thunder-2025-team-depth.png",
+      "depthEstimation": {
+        "model": "depth-anything/Depth-Anything-V2-Small-hf",
+        "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+        "license": "Apache-2.0",
+        "processing": "Local safetensors inference, no remote model code; 2nd/98th percentile normalization, 768x512 resampling and light smoothing. Only relative inverse depth is estimated; colour content is not generated.",
+        "scope": "Estimated 2.5D visible surface; not metric geometry, calibrated photogrammetry, hidden-surface recovery, a complete character model, or 360-degree capture."
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Neutral button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Compact neutral action.",
+      "html": "<button class=\"ds-button\">重新加载</button>",
+      "css": ".ds-button{font-family:\"IBM Plex Sans\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;font-size:14px;line-height:1.55;color:var(--text,#edf0f2);padding:7px 12px;background:transparent;border:1px solid var(--control,#46515c);border-radius:6px;cursor:pointer;transition:background .16s,border-color .16s}.ds-button:hover{background:var(--raised,#1c2025);border-color:#76838e}.ds-button:focus-visible{outline:2px solid var(--accent,#8bc9d1);outline-offset:3px}.ds-button:disabled{opacity:.5;cursor:wait}"
+    },
+    {
+      "name": "Settings button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Top-left gear; opens the native settings modal.",
+      "html": "<button class=\"ds-icon\" aria-label=\"设置主队\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"m9.4 3-.5 2-1.8 1-2-.5-2 3.5 1.5 1.5v2L3.1 14l2 3.5 2-.5 1.8 1 .5 2h4l.5-2 1.8-1 2 .5 2-3.5-1.5-1.5v-2l1.5-1.5-2-3.5-2 .5-1.8-1-.5-2z\"/><circle cx=\"11.4\" cy=\"11.5\" r=\"3\"/></svg></button>",
+      "css": ".ds-icon{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;color:var(--text,#edf0f2);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:background .16s,border-color .16s}.ds-icon:hover{background:var(--raised,#1c2025);border-color:#76838e}.ds-icon:focus-visible{outline:2px solid var(--accent,#8bc9d1);outline-offset:3px}"
+    },
+    {
+      "name": "Text action",
+      "kind": "button",
+      "refersTo": "text-button",
+      "description": "Quiet teal action used for methodology and return links.",
+      "html": "<button class=\"ds-text\">预测依据</button>",
+      "css": ".ds-text{font-family:\"IBM Plex Sans\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;padding:0;border:0;border-radius:2px;background:transparent;color:var(--accent,#8bc9d1);font-size:12px;min-height:24px;cursor:pointer}.ds-text:hover{text-decoration:underline;text-underline-offset:3px}.ds-text:focus-visible{outline:2px solid var(--accent,#8bc9d1);outline-offset:3px}"
+    },
+    {
+      "name": "Team search",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Dark neutral field; team search is forty pixels high.",
+      "html": "<input class=\"ds-search\" type=\"search\" aria-label=\"搜索球队\" placeholder=\"搜索球队或英文缩写\">",
+      "css": ".ds-search{font-family:\"IBM Plex Sans\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;font-size:14px;line-height:1.55;width:100%;height:40px;padding:6px 9px;color:var(--text,#edf0f2);background:var(--surface,#15181b);border:1px solid var(--control,#46515c);border-radius:6px;caret-color:var(--accent,#8bc9d1)}.ds-search:focus-visible{outline:2px solid var(--accent,#8bc9d1);outline-offset:3px}"
+    },
+    {
+      "name": "Header navigation",
+      "kind": "nav",
+      "description": "Four native document links; active page underline and persistent second-row mobile navigation.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"页面导航\"><a class=\"ds-active\" aria-current=\"page\" href=\"my-team.html?team=1610612747&amp;season=2027&amp;stage=regular_season\">战绩走势</a><a href=\"players.html?team=1610612747&amp;season=2027&amp;stage=regular_season\">主队球员</a><a href=\"player.html?team=1610612747&amp;season=2027&amp;stage=regular_season\">球员数据</a><a href=\"forecast.html?team=1610612747&amp;season=2027&amp;stage=regular_season\">战绩预测</a></nav>",
+      "css": ".ds-nav{font-family:\"IBM Plex Sans\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;display:flex;align-items:center;gap:30px;height:64px}.ds-nav a{position:relative;display:flex;align-items:center;height:100%;font-size:13px;color:var(--muted,#acb4bd);text-decoration:none}.ds-nav .ds-active{color:var(--text,#edf0f2);font-weight:500}.ds-nav .ds-active:after{content:\"\";position:absolute;bottom:8px;left:0;right:0;height:2px;background:var(--text,#edf0f2)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#8bc9d1);outline-offset:3px} .ds-nav a:hover{color:var(--text,#edf0f2)} @media(max-width:1000px){.ds-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;height:44px;width:100%}.ds-nav a{justify-content:center;min-height:44px;white-space:nowrap}.ds-nav .ds-active:after{left:16px;right:16px;bottom:0}} @media(max-width:650px){.ds-nav a{font-size:12px}.ds-nav .ds-active:after{left:10px;right:10px}}"
+    },
+    {
+      "name": "Probability tag",
+      "kind": "chip",
+      "refersTo": "neutral-tag",
+      "description": "Neutral qualifier, without a team-coloured fill.",
+      "html": "<span class=\"ds-tag\">概率预测</span>",
+      "css": ".ds-tag{font-family:\"IBM Plex Sans\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;font-size:11px;line-height:1.55;color:var(--muted,#acb4bd);border:1px solid var(--border,#2a3036);border-radius:4px;padding:2px 6px;white-space:nowrap}"
+    },
+    {
+      "name": "Analysis panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Dark flat panel and compact title/context pair.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-heading\"><div><h2>联盟战绩积分</h2><p>胜场 +1 · 败场 −1 · 每队从 0 分出发</p></div></div></section>",
+      "css": ".ds-panel{font-family:\"IBM Plex Sans\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;color:var(--text,#edf0f2);background:var(--surface,#15181b);border:1px solid var(--border,#2a3036);border-radius:12px;overflow:hidden}.ds-panel-heading{padding:18px 20px}.ds-panel h2{font-size:16px;line-height:1.4;font-weight:600;margin:0}.ds-panel p{font-size:12px;line-height:1.55;color:var(--muted,#acb4bd);margin:5px 0 0}"
+    },
+    {
+      "name": "Selected standings row",
+      "kind": "custom",
+      "refersTo": "standing-row-selected",
+      "description": "Selected row state and data swatch; source team badge omitted from the self-contained preview.",
+      "html": "<button class=\"ds-row\" aria-pressed=\"true\"><span class=\"ds-team\"><small>3</small><span>湖人</span><i></i></span><span>17 / 5</span><strong>+12</strong></button>",
+      "css": ".ds-row{font-family:\"IBM Plex Sans\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 54px 39px;gap:6px;align-items:center;width:100%;padding:7px 9px;border:1px solid transparent;border-radius:5px;font-size:12px;min-height:35px;color:var(--text,#edf0f2);background:var(--active,#252b32);cursor:pointer;text-align:right;transition:background .16s,border-color .16s}.ds-team{display:flex;align-items:center;gap:6px;text-align:left}.ds-team small{font-size:11px;min-width:15px;color:var(--muted,#acb4bd);text-align:center}.ds-team i{width:13px;border-top:2px solid #bf80a1;margin-left:auto}.ds-row:hover{background:var(--raised,#1c2025);border-color:var(--border,#2a3036)}.ds-row:focus-visible{outline:2px solid var(--accent,#8bc9d1);outline-offset:3px}"
+    },
+    {
+      "name": "Actual and forecast key",
+      "kind": "custom",
+      "description": "Solid/dashed distinction and translucent favourite interval.",
+      "html": "<div class=\"ds-key\"><span><i class=\"ds-solid\"></i>已结束比赛</span><span><i class=\"ds-dashed\"></i>预测期望</span><span><i class=\"ds-band\"></i>主队 80% 预测区间</span></div>",
+      "css": ".ds-key{font-family:\"IBM Plex Sans\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 20px 16px;font-size:11px;line-height:1.55;color:var(--muted,#acb4bd)}.ds-key span{display:flex;align-items:center;gap:6px;white-space:nowrap}.ds-solid,.ds-dashed{display:inline-block;width:20px;border-top:2px solid var(--team-color,#bf80a1)}.ds-dashed{border-top-style:dashed}.ds-band{width:15px;height:10px;background:color-mix(in srgb,var(--team-color,#bf80a1) 9%,var(--surface,#15181b));border:1px solid color-mix(in srgb,var(--team-color,#bf80a1) 30%,var(--surface,#15181b))}"
+    },
+    {
+      "name": "Player document link",
+      "kind": "custom",
+      "description": "Native roster-to-player navigation; real links carry team, season, stage, and selected player context.",
+      "html": "<a class=\"ds-player-link\" href=\"player.html?team=1610612747&amp;season=2027&amp;stage=regular_season&amp;player=2544\"><span class=\"ds-avatar\">LJ</span><span>LeBron James</span></a>",
+      "css": ".ds-player-link{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--text,#edf0f2);text-decoration:none;font:500 13px/1.55 var(--font,\"IBM Plex Sans\",sans-serif);border-radius:5px}.ds-avatar{display:grid;place-items:center;width:36px;height:36px;background:#252b32;border-radius:50%;font-size:11px;color:#b0bac4}.ds-player-link:hover{color:var(--accent,#8bc9d1)}.ds-player-link:focus-visible{outline:2px solid var(--accent,#8bc9d1);outline-offset:3px}"
+    },
+    {
+      "name": "Portal transparent entrances",
+      "kind": "nav",
+      "refersTo": "portal-entry",
+      "description": "Portal only: two native links above authentic team-championship photography. Available before JavaScript, during loading, with reduced motion, and without WebGL; source credit remains a separate small link. The live entry script preserves valid route context.",
+      "html": "<nav class=\"ds-portal-actions\" aria-label=\"选择入口\"><a class=\"ds-portal-entry\" href=\"my-team.html\"><span>我的主队</span><svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></svg></a><a class=\"ds-portal-entry\" href=\"events.html\"><span>赛事总览</span><svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></svg></a></nav>",
+      "css": ".ds-portal-actions{display:flex;gap:20px;padding:16px;background:#03070c}.ds-portal-entry{display:flex;align-items:center;justify-content:space-between;gap:55px;min-width:235px;min-height:66px;border:1px solid #e9e6dc99;border-radius:3px;background:#080c1440;color:#f8f5ef;text-decoration:none;padding:18px 24px;font:400 17px/1.5 \"IBM Plex Sans\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;letter-spacing:.08em;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);transition:background .22s,border-color .22s,transform .22s}.ds-portal-entry svg{opacity:.85;flex:none;transition:transform .22s}.ds-portal-entry:hover{background:#121a256b;border-color:#f1e2bd;transform:translateY(-3px)}.ds-portal-entry:hover svg{transform:translateX(4px)}.ds-portal-entry:focus-visible{outline:2px solid var(--portal-gold,#e6d1a3);outline-offset:6px;background:#15202a80}@media(max-width:700px){.ds-portal-actions{gap:12px}.ds-portal-entry{min-width:0;min-height:58px;flex:1;padding:14px 17px;gap:12px;font-size:15px;letter-spacing:.04em}}@media(prefers-reduced-motion:reduce){.ds-portal-entry,.ds-portal-entry svg{transition:none}.ds-portal-entry:hover,.ds-portal-entry:hover svg{transform:none}}"
+    },
+    {
+      "name": "League fixture card",
+      "kind": "card",
+      "refersTo": "event-card",
+      "description": "Fixture destination uses existing analysis panel tokens. The preview omits source team badges; live team links carry team/season/stage context.",
+      "html": "<article class=\"ds-event\"><div class=\"ds-event-meta\"><span>已结束</span><a href=\"events.html\">赛事总览</a></div><div class=\"ds-matchup\"><a href=\"my-team.html?team=1610612747\">湖人</a><strong>112 − 108<span>比分</span></strong><a href=\"my-team.html?team=1610612744\">勇士</a></div><div class=\"ds-venue\">比赛日使用归档赛程日期 · 开赛时间为北京时间</div></article>",
+      "css": ".ds-event{font:400 14px/1.55 \"IBM Plex Sans\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;border:1px solid var(--border,#2a3036);border-radius:12px;padding:18px 20px;background:var(--surface,#15181b);color:var(--text,#edf0f2)}.ds-event-meta{display:flex;justify-content:space-between;gap:15px;font-size:11px;color:var(--muted,#acb4bd)}.ds-event a{color:var(--text,#edf0f2);text-decoration:none;border-radius:2px}.ds-event a:hover{color:var(--accent,#8bc9d1);text-decoration:underline}.ds-event a:focus-visible{outline:2px solid var(--accent,#8bc9d1);outline-offset:3px}.ds-matchup{display:grid;grid-template-columns:minmax(0,1fr) 95px minmax(0,1fr);gap:12px;align-items:center;margin:22px 0 16px}.ds-matchup a{font-size:13px}.ds-matchup a:last-child{text-align:right}.ds-matchup strong{font-size:22px;font-weight:500;text-align:center;white-space:nowrap}.ds-matchup strong span{display:block;color:var(--muted,#acb4bd);font-size:10px;margin-top:3px;font-weight:400}.ds-venue{font-size:11px;color:var(--muted,#acb4bd);border-top:1px solid var(--rule,#252a30);padding-top:13px}@media(max-width:650px){.ds-event{padding:16px}.ds-matchup{gap:8px;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr)}.ds-matchup strong{font-size:20px}.ds-matchup a{font-size:12px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Season comparison sheet",
+    "overview": "A near-black application frame holds a charcoal working sheet. Fine neutral borders, pale text, aligned numbers, compact labels, and locally served IBM Plex Sans establish the visual hierarchy. Team badges and brighter data lines carry most of the chromatic variation; controls remain neutral. The user explicitly selected the dark theme.\n\nThe season comparison sheet remains a descriptive name for the analytical system. Four linked documents sit behind “我的主队”; the separate “赛事总览” destination uses the same dark working-sheet language. The champion portal presents the real Oklahoma City Thunder team lifting the trophy at the 2025 NBA championship ceremony, with two transparent entrances. The user requires authentic event photography and rejected both the earlier single-player composition and generated team imagery. Warm ink, gold interface detail, glass, and subtle camera motion remain scoped to the portal.\n\nThis record captures implementation and review evidence; user visual acceptance remains unconfirmed. Earlier analysis, low-resolution curved-photo captures, interaction checks, and ship verdicts are historical and do not cover the current high-resolution depth revision. The current source-and-asset review found no material issue within its limited provenance, dimensions, hashes, generated-page consistency, shader, and loading scope. No current browser capture has been reviewed: browser authorization is pending, so composition, cropping, occlusion, stretching, runtime performance, and interaction remain unverified for this revision. This is not a current interface ship verdict or a global application review.",
+    "keyCharacteristics": [
+      "Near-black frame, charcoal sheet, flat bordered panels.",
+      "Compact labels and tabular figures for repeated comparison.",
+      "Stable, brightened team colours and badges, with one favourite emphasized.",
+      "Solid actual results and dashed probability forecasts.",
+      "Four native page links, persistent mobile navigation, and labelled mobile roster rows.",
+      "A separately scoped high-resolution authentic team-championship photograph, estimated 2.5D depth parallax and bounded browsing, two transparent native entrances, and an independent league-fixtures destination."
+    ],
+    "rules": [
+      {
+        "name": "Surface Scope",
+        "body": "Keep portal glass, trophy-gold interface accents, photographic atmosphere, and subtle camera motion inside the portal. Analysis and league-fixtures controls retain neutral borders, pale teal focus, and flat dark panels.",
+        "section": "colors"
+      },
+      {
+        "name": "Data Colour",
+        "body": "Keep every team’s stable colour and badge association. The user-required 30-team palette overrides a generic four-hue chart limit; do not spread those colours into neutral controls.",
+        "section": "colors"
+      },
+      {
+        "name": "Actual / Forecast",
+        "body": "Use solid lines for completed results and dashed lines for forecast expectations. Keep the cutoff, forecast field, and 80% favourite prediction interval distinct.",
+        "section": "colors"
+      },
+      {
+        "name": "Numeric Alignment",
+        "body": "Keep tabular numerals and right-aligned numeric table columns; mobile roster values use explicit labels above each value.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do keep the near-black application frame, charcoal working sheet, and fine neutral panel borders.",
+      "Do preserve stable brightened team colours and badge associations when the favourite changes.",
+      "Do identify forecasts by dash pattern, boundary, probability language, and an interval key.",
+      "Do retain snapshot dates in the method details and align numerical columns. The user removed the homepage promotional title, description, and freshness strip.",
+      "Do expose labels alongside mobile roster values, retain visible keyboard focus, and keep all four navigation links available on mobile.",
+      "Do carry team, season, stage, and valid player context through native links between the four analysis documents and portal destinations.",
+      "Do keep both portal entrances usable while the scene loads, under reduced motion, and without WebGL; retain the authentic photograph, photographer credit, gallery source link, and browsing guidance where interactive rendering is available."
+    ],
+    "donts": [
+      "Don't apply the multi-team data palette to ordinary buttons or page backgrounds.",
+      "Don't present a forecast as a completed result or remove its actual/forecast boundary.",
+      "Don't rely on colour alone for favourite selection or forecast meaning.",
+      "Don't add dashboard shadows, entrance choreography, or a decorative map to the analytical surfaces; the separately scoped champion portal is the explicit motion exception.",
+      "Don't spread portal glass or trophy-gold interface accents into analysis or fixtures.",
+      "Don't replace page navigation with section anchors or restore inline roster profile expansion.",
+      "Don't replace the authentic event photograph with generated players, a synthetic stadium, or added confetti; describe the depth as an estimated 2.5D visible surface, never as true 360-degree capture, measured multi-view reconstruction, a complete character model, character animation, or video playback.",
+      "Don't interpret historical captures, interaction checks, or ship verdicts as evidence for the current high-resolution depth revision; the current source-and-asset review does not establish rendered quality, runtime behaviour, user visual acceptance, or a global application review."
+    ]
+  }
+}
