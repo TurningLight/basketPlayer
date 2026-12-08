@@ -4,11 +4,17 @@
 
 ## 本地运行
 
+运行完整前端与动态分析后端：
+
 ```bash
-python3 -m http.server 8000 --bind 127.0.0.1 --directory project
+python3 -m venv .venv
+.venv/bin/python -m pip install -r project/src/backend/requirements.txt
+PYTHONPATH=project/src .venv/bin/python -m backend
 ```
 
-打开 [http://127.0.0.1:8000/](http://127.0.0.1:8000/)。原生 HTML、CSS 和 JavaScript，无需前端构建或预测服务器；赛果、预测、字体和队徽随项目提供。球员照片和外部来源链接需要联网，照片加载失败时显示姓名首字母。
+打开 [http://127.0.0.1:8000/](http://127.0.0.1:8000/)。原生 HTML、CSS 和 JavaScript，无需前端构建。后端启动时自动建立并更新 `database/` 中的 SQLite 数据库和 [数据清单](database/README.md)。只浏览原有静态分析页仍可用 `python3 -m http.server 8000 --bind 127.0.0.1 --directory project`，但不能使用新的分析 API。
+
+动态分析入口为 [analysis.html](http://127.0.0.1:8000/analysis.html)，支持全联盟 On-Off 查询、高亮、框选、样式调整、撤销和版本恢复。无 Key 时明确使用有限的本地规则；云端千问和 ASR 的获取、配置与验证见 [API 接入文档](docs/API_SETUP.md)，架构及范围见 [On-Off 框架说明](docs/ANALYSIS_ARCHITECTURE.md)。真实云调用需自行填写 `.env`，不要把 Key 写进文档或前端。
 
 ## 页面与导航
 
@@ -16,12 +22,16 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory project
 
 | 模块 | 路径 | 功能 |
 | --- | --- | --- |
-| 入口 | `project/index.html` | 全屏3D场景、两个透明入口 |
+| 入口 | `project/index.html` | 冠军主题场景、我的主队 / 语音助手 / 赛事总览三个入口 |
+| 语音助手 | `project/voice.html` | 动态粒子与麦克风；配置 ASR 后录音并进入动态分析 |
+| 动态分析 | `project/analysis.html` | 数据库查询、按需图表、连续追问、高亮、框选、版本恢复 |
 | 我的主队：战绩走势 | `project/my-team.html` | 原有30队积分折线、球队图例、赛程与历史战绩 |
 | 我的主队：主队球员 | `project/players.html` | 原有主队名单、赛段切换、赛季统计及球员详情链接 |
 | 我的主队：球员数据 | `project/player.html` | 原有基础指标、On-Off、BPM、生涯记录与投篮回放 |
 | 我的主队：战绩预测 | `project/forecast.html` | 原有十场胜率、预期战绩、区间与模型验证 |
 | 赛事总览 | `project/events.html` | 全联盟真实赛程、比分、待赛；按日期、球队、赛段和赛况筛选 |
+
+赛事总览目前只保留每日赛程；原球队对比、球员散点和主场地图的统计及坐标已迁入后端表与语义视图，不再以固定功能显示在赛事页面。
 
 我的主队模块保留四项独立页面导航，顶部品牌返回入口。链接通过 `team`、`season`、`stage`、`player` 参数保留上下文，支持复制、直接访问、刷新和浏览器返回。主队默认湖人；入口会恢复已保存主队。球员不属于当前名单时回退至有效球员，空名单显示空状态。
 
@@ -68,3 +78,8 @@ node project/src/check-onoff.cjs
 | `proof-material/` | 课程阶段材料、模型评估和改版核验记录 |
 
 NBA 数据来自 NBA Stats 公开归档、Basketball-Reference；字体 IBM Plex Sans 遵循随附 OFL 许可。Actual EPM 保留发布方链接。
+
+
+### 通用语音分析
+
+语音助手支持对10类本地历史数据进行条件筛选、前N排序、跨季比较、分组统计及实时图形组合；可继续语音调整姓名高亮、颜色、图例、标签、方向等。示例：“场均得分前20名”“比较东契奇与塔图姆的历年得分”“出场至少20场的BPM排名”。配置复用现有千问ASR/Plus/Max，详见 [API接入](docs/API_SETUP.md) 与 [通用分析架构](docs/ANALYSIS_ARCHITECTURE.md)。

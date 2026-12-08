@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0c0e">
+<title>动态分析 · Court Atlas</title><link rel="stylesheet" href="src/site.css?v=analysis-1"><link rel="stylesheet" href="src/analysis.css?v=analysis-1">
+</head>
+<body data-page="analysis">
+<a class="skip-link" href="#main">跳到分析工作区</a>
+<header class="app-header"><div class="brand-group"><a class="wordmark" href="index.html"><svg width="26" height="26" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M3 23 11 15l7 4L27 7M3 29h24" stroke="currentColor" stroke-width="2"/></svg><strong>Court Atlas</strong></a><span class="product-label">动态分析</span></div><nav aria-label="页面导航"><a href="my-team.html">我的主队</a><a href="events.html">每日赛程</a><a href="analysis.html" class="active" aria-current="page">动态分析</a></nav><span id="serviceMode" class="subline">连接分析服务…</span></header>
+<main id="main" class="analysis-workspace">
+  <aside class="analysis-dialog" aria-labelledby="dialogTitle">
+    <div class="dialog-title"><h1 id="dialogTitle">从问题开始</h1><button id="newAnalysis" type="button">新分析</button></div>
+    <p class="subline">用一句话探索数据，再继续调整当前视图。</p>
+    <div id="messages" class="analysis-messages" role="log" aria-live="polite"></div>
+    <div class="suggestions" id="suggestions"><button type="button" data-prompt="我想看看联盟中所有球员的 On-Off 数据">查看全联盟 On-Off</button><button type="button" data-prompt="詹姆斯哈登是哪个点？帮我高亮一下">高亮詹姆斯·哈登</button><button type="button" data-prompt="把选中的点放大一点，改成红色，更亮一些">放大并改变颜色</button></div>
+    <form id="analysisForm"><label class="sr-only" for="analysisPrompt">分析问题或调整指令</label><textarea id="analysisPrompt" rows="3" maxlength="2000" placeholder="例如：查看全联盟 On-Off" required></textarea><div class="composer-actions"><button id="analysisMic" type="button" aria-label="开始语音输入" title="语音输入"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg></button><span id="inputStatus" class="subline"></span><button id="sendAnalysis" type="submit">发送</button></div></form>
+    <p id="serviceError" class="analysis-error" role="alert" hidden></p><button id="retryService" type="button" hidden>重新连接</button>
+  </aside>
+  <section class="analysis-view" aria-labelledby="viewTitle">
+    <div class="analysis-heading"><div><h2 id="viewTitle">分析画布</h2><p id="viewMeta" class="subline">视图将在查询后生成。</p></div><div class="analysis-scope"><label>赛季 <select id="analysisSeason" aria-label="分析赛季"></select></label><label>赛段 <select id="analysisStage"><option value="regular_season">常规赛</option><option value="playoffs">季后赛</option><option value="play_in">附加赛</option></select></label></div></div>
+    <div id="viewEmpty" class="analysis-empty"><h2>你想了解哪些球员？</h2><p>先查询全联盟的 On-Off，查看每名球员的出场时间与影响力。</p><button type="button" data-prompt="我想看看联盟中所有球员的 On-Off 数据">生成第一个视图</button></div>
+    <div id="viewContent" hidden>
+      <div class="analysis-tools"><label>图形 <select id="chartType"><option value="scatter">散点图</option><option value="bar">排序柱状图</option><option value="line">折线图</option><option value="area">面积图</option><option value="pie">饼图</option><option value="donut">环图</option><option value="radar">雷达图</option><option value="heatmap">热力图</option><option value="histogram">直方图</option><option value="boxplot">箱线图</option><option value="table">数据表</option></select></label><label>横轴 <select id="axisX"></select></label><label>纵轴 <select id="axisY"></select></label><button id="brushToggle" type="button" aria-pressed="false">框选</button><button id="clearSelection" type="button">清除强调</button><button id="undoAnalysis" type="button">撤销</button><a id="exportAnalysis" href="#">导出 CSV</a></div>
+      <div id="analysisChart" class="analysis-chart" role="img" aria-label="动态球员分析图"></div>
+      <p id="coverageNote" class="analysis-note"></p><p id="selectionNote" class="analysis-note" aria-live="polite"></p>
+      <details class="analysis-data" open><summary>数据明细 <span id="rowCount"></span></summary><div class="analysis-table-wrap"><table><thead><tr><th>球员 / 球队</th><th>出场</th><th>场均分钟</th><th>On-Off</th><th>来源</th></tr></thead><tbody id="analysisRows"></tbody></table></div></details>
+    </div>
+    <details class="analysis-history"><summary>分析路径与执行记录</summary><div id="analysisHistory"></div><ol id="analysisTrace"></ol></details>
+  </section>
+</main>
+<script src="src/vendor/echarts.min.js"></script><script src="src/speech.js?v=general-analysis-1"></script><script src="src/analysis-view.js?v=general-analysis-1"></script><script src="src/analysis.js?v=general-analysis-1"></script>
+</body></html>

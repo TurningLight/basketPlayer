@@ -1,6 +1,81 @@
+# Operating system and editor state
 .DS_Store
-/other/
-/可视化实验报告模板.docx
+._*
+.Spotlight-V100/
+.Trashes/
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Credentials: commit only the empty configuration template
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Python environments, bytecode and tool caches
+.venv/
+venv/
+env/
 __pycache__/
 *.py[cod]
-.venv/
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+*.egg-info/
+
+# JavaScript dependencies, generated builds and caches
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/cache/
+.vite/
+.parcel-cache/
+.turbo/
+*.tsbuildinfo
+dist/
+build/
+
+# Local runtime, logs and test artifacts
+.runtime/
+.cache/
+logs/
+*.log
+*.pid
+*.pid.lock
+.coverage
+.coverage.*
+coverage/
+htmlcov/
+test-results/
+playwright-report/
+blob-report/
+.impeccable/questions/
+
+# Rebuilt databases and transient inventory writes; keep database/README.md
+/database/*.sqlite
+/database/*.sqlite-*
+/database/*.sqlite3
+/database/*.sqlite3-*
+/database/*.db
+/database/*.db-*
+/database/*.duckdb
+/database/*.duckdb.wal
+/database/*.tmp
+
+# Project-local intermediate materials and the supplied course template
+/other/
+/可视化实验报告模板.docx

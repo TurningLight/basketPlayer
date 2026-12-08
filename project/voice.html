@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080c16">
+  <title>语音助手 · Court Atlas</title>
+  <link rel="stylesheet" href="src/voice.css?v=general-analysis-1">
+</head>
+<body data-state="idle">
+  <main class="voice-main" aria-label="语音分析工作区">
+    <div class="voice-orb" id="voiceOrb">
+    <div class="scene" id="particleScene">
+      <canvas id="voiceParticles" aria-hidden="true"></canvas>
+      <svg class="scene-fallback" viewBox="0 0 320 320" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1 6"><ellipse cx="160" cy="160" rx="115" ry="120"/><ellipse cx="160" cy="160" rx="95" ry="120"/><ellipse cx="160" cy="160" rx="64" ry="120"/><ellipse cx="160" cy="160" rx="26" ry="120"/><ellipse cx="160" cy="160" rx="115" ry="85"/><ellipse cx="160" cy="160" rx="115" ry="43"/></g></svg>
+    </div>
+    <div class="mic-anchor"><button id="demoButton" class="mic-button" type="button" aria-label="开始语音输入" aria-pressed="false">
+      <svg class="mic-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg>
+      <svg class="stop-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
+    </button></div>
+    </div>
+    <span id="voiceStatus" class="sr-only" role="status" aria-live="polite"></span>
+    <div class="voice-notice" id="voiceNotice" role="alert" hidden><p id="voiceError"></p><button id="retryVoice" type="button" hidden>重试</button></div>
+    <section class="voice-result" id="voiceResult" aria-label="语音生成的分析页面" aria-busy="false" inert>
+      <div class="result-loading" id="resultLoading" role="status" hidden><span>加载中</span><span class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="result-content" id="resultContent" hidden>
+        <header class="result-heading"><div><h1 id="resultTitle"></h1><p id="resultMeta"></p></div><div class="result-actions">
+          <button id="voiceBrush" class="result-icon" type="button" aria-label="框选数据点" aria-pressed="false" title="框选数据点"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M9 4h6M4 9v6m16-6v6M9 20h6" stroke-dasharray="2 2"/></svg></button>
+          <button id="voiceUndo" class="result-icon" type="button" aria-label="撤销上次调整" title="撤销上次调整"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5-5 5 5 5M4 10h9a7 7 0 0 1 7 7v2"/></svg></button>
+          <button id="voiceTable" class="result-icon" type="button" aria-label="切换数据明细" aria-pressed="false" title="切换数据明细"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 4v16M3 15h18"/></svg></button>
+          <a id="voiceExport" class="result-icon" aria-label="导出当前数据 CSV" title="导出 CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg></a>
+        </div></header>
+        <div id="voiceChart" class="voice-chart" role="img" aria-label="动态球员分析图"></div>
+        <div id="voiceTableWrap" class="voice-table-wrap" hidden><table><thead><tr><th>球员 / 球队</th><th>出场</th><th>场均分钟</th><th>On-Off</th><th>来源</th></tr></thead><tbody id="voiceRows"></tbody></table></div>
+        <footer class="result-footer"><p id="resultReply" role="status" aria-live="polite"></p><p id="resultCoverage"></p></footer>
+      </div>
+      <div class="result-message" id="resultMessage" role="status" hidden></div>
+      <iframe id="voicePage" title="执行器打开的页面" hidden></iframe>
+    </section>
+  </main>
+  <script src="src/vendor/echarts.min.js" defer></script>
+  <script src="src/analysis-view.js?v=general-analysis-1" defer></script>
+  <script src="src/speech.js?v=general-analysis-1" defer></script>
+  <script src="src/voice.js?v=general-analysis-1" defer></script>
+  <script src="src/voice-particles.js?v=voice-court-3"></script>
+</body>
+</html>

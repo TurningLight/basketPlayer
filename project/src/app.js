@@ -620,5 +620,4 @@ function renderEvents(){
     const teamLink=id=>'<a class="event-team" href="'+esc(pageUrl('my-team.html',{team:id,player:null}))+'">'+teamLogo(id)+'<span>'+esc(info(id).name)+'</span></a>';
     return '<article class="event-card"><div class="event-card-meta"><span>'+esc(g[2])+' · '+(done?'已结束':g[10]==='scheduled'?'待赛':'赛况待更新')+'</span><a href="https://www.nba.com/game/'+encodeURIComponent(g[0])+'" target="_blank" rel="noreferrer">比赛来源 ↗</a></div><div class="event-matchup">'+teamLink(g[5])+'<div class="event-score"><strong>'+(done?g[7]+' <small>:</small> '+g[6]:'VS')+'</strong><span>客场 / 主场</span></div>'+teamLink(g[4])+'</div><p class="event-venue">'+esc(g[8]||'场馆待确认')+(g[3]?' · '+esc(dateTime(g[3])):'')+'</p></article>';
   }).join(''):'<p class="empty-state">此日期与筛选条件下暂无比赛。可以切换日期、赛段或球队。</p>';
-  if(typeof renderComparison==="function") renderComparison();
 }

@@ -1,0 +1,8 @@
+{
+  "kind": "generated-background",
+  "tool": "built-in image_gen",
+  "source": "exec-afd45469-6593-43e6-92f9-6834cd05f42c.png",
+  "description": "Generic imagined indoor basketball arena, not a real NBA venue or event photograph.",
+  "prompt": "Use case: photorealistic-natural. Asset type: full-screen basketball web application background, landscape 16:9. Generate a restrained, realistic empty indoor basketball arena at night, seen from a slightly elevated central sideline wide-angle view looking across the court, both baskets and full hardwood floor visible, accurate basketball court markings and proportions. Dark unoccupied seating tiers, gentle cool blue arena lighting, natural warm maple floor subdued and desaturated. Balanced symmetrical architectural composition, quiet cinematic photographic realism, no people, no players, no team logos, no advertising, no text, no score graphics, no particles, no buttons, no UI. This is a generic imagined court, not a specific real NBA venue. The floor and lines must remain recognizable when the image is displayed at low opacity under a dark navy overlay. Render the complete image opaque; transparency will be applied in CSS.",
+  "processing": "sips JPEG encoding at quality 88; CSS opacity 0.32"
+}

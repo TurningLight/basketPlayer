@@ -68,7 +68,7 @@ h1 {
 .wordmark-ball.ready { color: transparent; }
 .wordmark-ball canvas { position: absolute; width: .52em; height: .52em; left: .015em; bottom: .065em; cursor: grab; touch-action: none; }
 .wordmark-ball canvas:active { cursor: grabbing; }
-.portal-actions { display: flex; flex-wrap: wrap; gap: clamp(12px, 1.2vw, 20px); }
+.portal-actions { display: flex; flex-wrap: nowrap; gap: clamp(10px, 1.2vw, 20px); width: max-content; max-width: calc(100vw - 2 * clamp(36px, 10vw, 220px)); }
 .portal-button {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; align-items: center; justify-content: space-between; gap: 1em;
@@ -98,7 +98,12 @@ h1 {
   .portal-photo::after { background: linear-gradient(0deg, #05111ef5 5%, #071e3bbf 31%, transparent 70%); }
   h1 { margin: 0; font-size: clamp(50px, 13vw, 90px); }
   .atlas { display: inline; }
-  .portal-actions { gap: 12px; }
+  .portal-actions { gap: 8px; width: 100%; max-width: none; }
+  .portal-button { flex: 1; width: auto; min-width: 0; padding-inline: 14px; gap: 8px; }
+}
+@media (max-width: 390px) {
+  .portal-button { padding-inline: 11px; font-size: 13px; gap: 5px; }
+  .portal-button svg { width: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .portal-button::before, .portal-button .ripple { animation: none; }

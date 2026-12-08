@@ -7,7 +7,7 @@
   if(value&&((key==='stage'&&['regular_season','playoffs','play_in'].includes(value))||(key!=='stage'&&/^\d{1,10}$/.test(value))))context.set(key,value);
  }
  if(!context.has('team'))try{const saved=localStorage.getItem('court-atlas-favorite');if(/^\d{10}$/.test(saved||''))context.set('team',saved);}catch{}
- for(const [id,path] of [['myTeamEntry','my-team.html'],['eventsEntry','events.html']])document.getElementById(id).href=path+(context.size?'?'+context.toString():'');
+ for(const [id,path] of [['myTeamEntry','my-team.html'],['voiceEntry','voice.html'],['eventsEntry','events.html']])document.getElementById(id).href=path+(context.size?'?'+context.toString():'');
 })();
 
 document.querySelectorAll('.portal-button').forEach(link => {
