@@ -292,6 +292,169 @@ function metric(label,value,detail) {
   return '<div class="metric"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong><small>'+esc(detail)+'</small></div>';
 }
 
+/* ── 球员仪表盘（版式参考 ANALYTICS 风格；数据全部取自现有赛季/生涯数据） ── */
+
+function playerVal(row,key){
+  const [pid,name,gp,minutes,pts,reb,ast,fgm,fga,ftm,fta,extra]=row;
+  switch(key){
+    case 'pts':return gp?pts/gp:null;
+    case 'reb':return gp?reb/gp:null;
+    case 'ast':return gp?ast/gp:null;
+    case 'fg':return fga?fgm/fga:null;
+    case 'tp':return extra&&extra.fg3a?extra.fg3m/extra.fg3a:null;
+    case 'ft':return fta?ftm/fta:null;
+    case 'onoff':return extra&&Number.isFinite(extra.onoff)?extra.onoff:null;
+  }
+  return null;
+}
+
+function playerLeague(){
+  const byTeam=season&&season.roster?season.roster[stage()]:null;
+  const rows=[];
+  if(byTeam)for(const teamId of Object.keys(byTeam))for(const row of byTeam[teamId])if(row[2]>0)rows.push(row);
+  const keys=['pts','reb','ast','fg','tp','ft'];
+  const avg={},sorted={};
+  for(const key of keys){
+    const values=rows.map(row=>playerVal(row,key)).filter(Number.isFinite);
+    avg[key]=values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+    sorted[key]=values.slice().sort((a,b)=>b-a);
+  }
+  return {rows,avg,rank:(key,value)=>{
+    const list=sorted[key]||[];
+    return Number.isFinite(value)?list.filter(v=>v>value).length+1:null;
+  }};
+}
+
+function playerRadar(player,league){
+  const axes=[['pts','得分'],['reb','篮板'],['ast','助攻'],['fg','命中率'],['tp','三分']];
+  const cx=150,cy=134,R=96;
+  const at=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/axes.length;return [cx+Math.cos(a)*R*r,cy+Math.sin(a)*R*r];};
+  const poly=ratios=>ratios.map((r,i)=>at(i,r).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const scale=axes.map(([key])=>Math.max(player[key]||0,league.avg[key]||0,1e-9)*1.18);
+  const pr=axes.map(([key],i)=>Math.min((player[key]||0)/scale[i],1));
+  const lr=axes.map(([key],i)=>Math.min((league.avg[key]||0)/scale[i],1));
+  const rings=[.33,.66,1].map(r=>'<polygon points="'+axes.map((_,i)=>at(i,r).map(n=>n.toFixed(1)).join(',')).join(' ')+'" class="pd-radar-ring"/>').join('');
+  const spokes=axes.map(([key,label],i)=>{
+    const [x,y]=at(i,1), [lx,ly]=at(i,1.2);
+    return '<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" class="pd-radar-spoke"/>'+
+      '<text x="'+lx.toFixed(1)+'" y="'+(ly+4).toFixed(1)+'" class="pd-radar-label" text-anchor="middle">'+esc(label)+'</text>';
+  }).join('');
+  return '<svg class="pd-radar" viewBox="0 0 300 268" role="img" aria-label="能力雷达：球员与联盟平均对比">'+rings+spokes+
+    '<polygon points="'+poly(lr)+'" class="pd-radar-league"/>'+
+    '<polygon points="'+poly(pr)+'" class="pd-radar-player"/>'+
+    axes.map(([key,label],i)=>{
+      const [x,y]=at(i,pr[i]);
+      return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" class="pd-radar-dot"><title>'+esc(label)+'</title></circle>';
+    }).join('')+'</svg>'+
+    '<div class="pd-legend"><span class="pd-dot player"></span>本球员<span class="pd-dot league"></span>联盟平均</div>';
+}
+
+function playerSeasonBars(rows,context){
+  const entries=(rows||[]).filter(r=>r[1]==='regular_season'&&r[3]>0).sort((a,b)=>a[0]-b[0]).slice(-8);
+  if(!entries.length)return '<p class="pd-empty">暂无逐季数据。</p>';
+  const max=Math.max(...entries.map(r=>r[5]/r[3]),1);
+  return entries.map(([y,,team,gp,,pts])=>{
+    const value=pts/gp, h=Math.max(5,Math.round(value/max*100));
+    return '<div class="pd-bar'+(y===context.year?' current':'')+'">'+
+      '<span class="pd-bar-v">'+value.toFixed(1)+'</span>'+
+      '<span class="pd-bar-track"><i style="height:'+h+'%"></i></span>'+
+      '<span class="pd-bar-x">'+era(y)+'</span></div>';
+  }).join('');
+}
+
+function playerSplit(label,value,extra){
+  const pct=Number.isFinite(value)?Math.max(0,Math.min(100,value*100)):0;
+  return '<div class="pd-split"><div><span>'+esc(label)+'</span><strong>'+
+    (Number.isFinite(value)?(value*100).toFixed(1)+'%':'—')+'</strong></div>'+
+    '<span class="pd-split-track"><i style="width:'+pct.toFixed(1)+'%"></i></span>'+
+    '<small>'+esc(extra)+'</small></div>';
+}
+
+function playerDashboard(d){
+  const {name,t,gp,minutes,pts,reb,ast,fgm,fga,ftm,fta,extra,league}=d;
+  const row=[d.pid,name,gp,minutes,pts,reb,ast,fgm,fga,ftm,fta,extra];
+  const perGame=key=>playerVal(row,key);
+  const rank=key=>{const r=league.rank(key,perGame(key));return Number.isFinite(r)?'联盟第 '+r:'—';};
+  const fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';
+  const kpis=[
+    ['场均得分',perGame('pts'),rank('pts'),'分 / 场'],
+    ['场均篮板',perGame('reb'),rank('reb'),'个 / 场'],
+    ['场均助攻',perGame('ast'),rank('ast'),'次 / 场'],
+    ['On-Off',perGame('onoff'),extra.onoffGames?'同场估算 · '+extra.onoffGames+' 场':'每百回合净胜分差','影响力']
+  ];
+  return '<div class="pd">'+
+    '<aside class="pd-side">'+
+      '<div class="pd-photo">'+d.photo+
+        '<span class="pd-abbr" style="--c:'+teamColor(selected)+'">'+esc(t.abbr||'')+'</span>'+
+      '</div>'+
+      '<h2 class="pd-name">'+esc(name)+'</h2>'+
+      '<p class="pd-sub"><i class="pd-team-dot" style="--c:'+teamColor(selected)+'"></i>'+esc(t.name)+' · '+era(year)+' '+stageNames[stage()]+'</p>'+
+      '<dl class="pd-facts">'+
+        '<div><dt>出场</dt><dd>'+gp+' 场</dd></div>'+
+        '<div><dt>场均时间</dt><dd>'+fmt(gp?minutes/gp:null)+' 分钟</dd></div>'+
+        '<div><dt>赛季</dt><dd>'+era(year)+'</dd></div>'+
+        '<div><dt>赛段</dt><dd>'+stageNames[stage()]+'</dd></div>'+
+      '</dl>'+
+      '<p class="pd-note"><span>数据口径</span>本地快照 · 赛后统计，非实时比分</p>'+
+    '</aside>'+
+    '<div class="pd-main">'+
+      '<div class="pd-kpis">'+kpis.map(([label,value,sub,unit])=>
+        '<article class="pd-kpi"><span>'+esc(label)+'</span><strong>'+
+        (Number.isFinite(value)?(label==='On-Off'?signed(value.toFixed(1)):value.toFixed(1)):'—')+
+        '</strong><small>'+esc(sub)+'</small><em>'+esc(unit)+'</em></article>').join('')+'</div>'+
+      '<div class="pd-grid2">'+
+        '<section class="pd-card"><header><h3>逐季场均得分</h3><span class="pd-tag">最近 8 个常规赛季</span></header>'+
+          '<div id="seasonBars" class="pd-bars"><p class="pd-empty">正在载入生涯数据…</p></div></section>'+
+        '<section class="pd-card"><header><h3>能力雷达</h3><span class="pd-tag">对比联盟平均</span></header>'+
+          '<div class="pd-radarwrap">'+playerRadar({pts:perGame('pts'),reb:perGame('reb'),ast:perGame('ast'),fg:perGame('fg'),tp:perGame('tp')},league)+'</div></section>'+
+      '</div>'+
+      '<section class="pd-card" id="shooting" hidden><header><h3>投篮热区</h3><span class="pd-tag">逐次出手回放</span></header><div id="shotVisual"></div></section>'+
+      '<section class="pd-card" id="career"><header><h3>生涯与逐季</h3><span class="pd-tag">联赛合计 · 2010–11 起</span></header><div id="history" class="scroll">正在载入生涯数据…</div></section>'+
+    '</div>'+
+    '<aside class="pd-rail">'+
+      '<section class="pd-card"><header><h3>效率拆分</h3></header>'+
+        playerSplit('投篮命中率',perGame('fg'),fgm+' / '+fga)+
+        playerSplit('三分命中率',perGame('tp'),(extra.fg3m||0)+' / '+(extra.fg3a||0))+
+        playerSplit('罚球命中率',perGame('ft'),ftm+' / '+fta)+
+      '</section>'+
+      '<section class="pd-card"><header><h3>生涯亮点</h3></header><ul class="pd-list" id="playerHighlights"><li>正在载入…</li></ul></section>'+
+      '<section class="pd-card pd-compare"><header><h3>本季 · 对比</h3></header><div id="playerCompare" class="pd-compare-body">正在载入…</div></section>'+
+    '</aside>'+
+  '</div>';
+}
+
+function playerCareer(rows,context){
+  const reg=(rows||[]).filter(r=>r[1]==='regular_season'&&r[3]>0);
+  if(!reg.length)return null;
+  const best=reg.slice().sort((a,b)=>b[5]/b[3]-a[5]/a[3])[0];
+  const seasonNow=reg.find(r=>r[0]===context.year);
+  return {
+    best,
+    bestAvg:best[5]/best[3],
+    nowAvg:seasonNow?seasonNow[5]/seasonNow[3]:null,
+    totalPts:reg.reduce((s,r)=>s+r[5],0),
+    totalGp:reg.reduce((s,r)=>s+r[3],0),
+  };
+}
+
+function playerHighlights(career){
+  if(!career)return '<li>暂无生涯记录</li>';
+  return '<li><span>最佳赛季</span><strong>'+era(career.best[0])+' · '+career.bestAvg.toFixed(1)+' 分</strong></li>'+
+    '<li><span>生涯总得分</span><strong>'+number(career.totalPts)+'</strong></li>'+
+    '<li><span>生涯出场</span><strong>'+number(career.totalGp)+' 场</strong></li>'+
+    '<li><span>所属球队</span><strong>'+esc(clubs[career.best[2]]?.[0]||career.best[2])+'</strong></li>';
+}
+
+function playerCompare(career){
+  if(!career||!Number.isFinite(career.nowAvg))return '<p class="pd-empty">当前赛季无出场记录。</p>';
+  const delta=career.nowAvg-career.bestAvg;
+  return '<div class="pd-cmp-row"><span>本季场均</span><strong>'+career.nowAvg.toFixed(1)+'</strong></div>'+
+    '<div class="pd-cmp-row"><span>生涯最佳（'+era(career.best[0])+'）</span><strong>'+career.bestAvg.toFixed(1)+'</strong></div>'+
+    '<div class="pd-cmp-delta '+(delta>=0?'up':'down')+'">'+(delta>=0?'+':'')+delta.toFixed(1)+' 分 / 场</div>';
+}
+
+
+
 async function showPlayer(id) {
   if (!season) return;
   if(view!=='player'){location.assign(pageUrl('player.html',{player:id}));return;}
@@ -317,17 +480,8 @@ async function showPlayer(id) {
       '每百回合净胜分差 · Basketball-Reference' : '当前赛段无可计算数据');
   const impact=onoff+candidates.map(([label,v,desc])=>metric(label,signed(v),desc)).join('');
   const photo='<img loading="lazy" src="https://cdn.nba.com/headshots/nba/latest/1040x760/'+pid+'.png" alt="" title="球员档案照片" onerror="this.remove()">';
-  player.innerHTML='<div class="hero">'+photo+
-    '<p class="tag">'+esc(t.name)+'</p><div class="en">'+esc(name)+'</div>'+
-    '<p class="scope">'+era(year)+' '+stageNames[stage()]+' · 出场 '+gp+' 场</p></div>'+
-    '<section class="slab"><h3>赛季总览</h3><div class="metrics">'+
-    measures.map(([label,value,unit])=>metric(label,average(value,gp),unit)).join('')+
-    (fga>0?metric('投篮命中率',ratio(fgm,fga),fgm+' / '+fga):'')+
-    (fta>0?metric('罚球命中率',ratio(ftm,fta),ftm+' / '+fta):'')+
-    '</div></section><section class="slab"><h3>球员影响力</h3><div class="metrics">'+impact+
-    '</div><p class="caption">逐季 On-Off 见生涯表 · <a href="https://www.basketball-reference.com/leagues/NBA_'+year+'_advanced.html">高阶统计</a> · <a href="https://dunksandthrees.com/epm/actual">Actual EPM 发布方</a></p></section>'+
-    '<section class="slab" id="shooting" hidden><h3>投篮热区</h3><div id="shotVisual"></div></section>'+
-    '<section class="slab" id="career"><h3>生涯与逐季</h3><div id="history" class="box scroll">正在载入生涯数据…</div></section>';
+  const league=playerLeague();
+  player.innerHTML=playerDashboard({pid,name,t,gp,minutes,pts,reb,ast,fgm,fga,ftm,fta,extra,photo,league});
   $('person').value=pid;
   syncContext();
   rememberedPlayer={team:selected,year,stage:stage(),id:pid};
@@ -350,9 +504,19 @@ async function showPlayer(id) {
   }
   try {
     const history=await loadBundle('NBA-career','careerData');
-    if (expectation===playerRevision) renderHistory((history[pid] || []),context);
+    if (expectation!==playerRevision) return;
+    const rows=history[pid]||[];
+    renderHistory(rows,context);
+    const career=playerCareer(rows,context);
+    if($('seasonBars'))$('seasonBars').innerHTML=playerSeasonBars(rows,context);
+    if($('playerHighlights'))$('playerHighlights').innerHTML=playerHighlights(career);
+    if($('playerCompare'))$('playerCompare').innerHTML=playerCompare(career);
   } catch {
-    if (expectation===playerRevision) $('history').textContent='生涯数据加载失败。';
+    if (expectation!==playerRevision) return;
+    $('history').textContent='生涯数据加载失败。';
+    if($('seasonBars'))$('seasonBars').innerHTML='<p class="pd-empty">生涯数据加载失败。</p>';
+    if($('playerHighlights'))$('playerHighlights').innerHTML='<li>生涯数据加载失败</li>';
+    if($('playerCompare'))$('playerCompare').innerHTML='<p class="pd-empty">生涯数据加载失败。</p>';
   }
 }
 
@@ -456,4 +620,5 @@ function renderEvents(){
     const teamLink=id=>'<a class="event-team" href="'+esc(pageUrl('my-team.html',{team:id,player:null}))+'">'+teamLogo(id)+'<span>'+esc(info(id).name)+'</span></a>';
     return '<article class="event-card"><div class="event-card-meta"><span>'+esc(g[2])+' · '+(done?'已结束':g[10]==='scheduled'?'待赛':'赛况待更新')+'</span><a href="https://www.nba.com/game/'+encodeURIComponent(g[0])+'" target="_blank" rel="noreferrer">比赛来源 ↗</a></div><div class="event-matchup">'+teamLink(g[5])+'<div class="event-score"><strong>'+(done?g[7]+' <small>:</small> '+g[6]:'VS')+'</strong><span>客场 / 主场</span></div>'+teamLink(g[4])+'</div><p class="event-venue">'+esc(g[8]||'场馆待确认')+(g[3]?' · '+esc(dateTime(g[3])):'')+'</p></article>';
   }).join(''):'<p class="empty-state">此日期与筛选条件下暂无比赛。可以切换日期、赛段或球队。</p>';
+  if(typeof renderComparison==="function") renderComparison();
 }

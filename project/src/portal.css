@@ -1,35 +1,107 @@
-@font-face{font-family:"IBM Plex Sans";src:url("../assets/plex-sans-regular.ttf") format("truetype");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Sans";src:url("../assets/plex-sans-medium.ttf") format("truetype");font-weight:500;font-display:swap}
-:root{color-scheme:dark;--portal-ink:#f5f2eb;--portal-muted:#c3c4c5;--portal-gold:#e6d1a3}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03070c;color:var(--portal-ink);font:14px/1.5 "IBM Plex Sans","PingFang SC","Microsoft YaHei",sans-serif}
-::selection{background:#74613d;color:#fff}
-.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-.portal{width:100%;height:100svh;min-height:400px;position:relative;isolation:isolate;overflow:hidden;background:#03070c}
-.portal-atmosphere{position:absolute;inset:-20px;background:#03070c url("../assets/portal/thunder-2025-team-4k.jpg") center/cover no-repeat;filter:blur(18px) brightness(.32);z-index:0}
-.portal-subject{position:absolute;top:0;left:50%;width:100%;height:100%;max-width:none;transform:translateX(-50%);object-fit:cover;object-position:50% 0;z-index:1;pointer-events:none}
-#portalScene{opacity:0;position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:auto;touch-action:none;cursor:grab;outline:none}#portalScene.is-dragging{cursor:grabbing}#portalScene:focus-visible{outline:2px solid var(--portal-gold);outline-offset:-5px}
-html[data-renderer="webgl"] .portal-subject{opacity:0}
-html[data-renderer="webgl"] #portalScene{opacity:1}
-.portal-vignette{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,#03070c38 0%,transparent 26%,transparent 56%,#03070c70 82%,#03070cf0 100%),linear-gradient(90deg,#03070c88,transparent 30%,transparent 80%,#03070c55)}
-.portal-header{pointer-events:none;position:absolute;top:0;left:0;right:0;padding:32px 42px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.portal-brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:500;letter-spacing:-.025em;color:var(--portal-ink)}
-.portal-brand svg{color:var(--portal-gold)}
-.portal-season{font-size:12px;letter-spacing:.12em;color:var(--portal-muted)}
-.portal-actions{position:absolute;bottom:12.5%;left:50%;transform:translateX(-50%);display:flex;gap:20px;z-index:6}
-.portal-button{display:flex;align-items:center;justify-content:space-between;gap:55px;min-width:235px;min-height:66px;border:1px solid #e9e6dc99;border-radius:3px;background:#080c1440;color:#f8f5ef;text-decoration:none;padding:18px 24px;font-size:17px;letter-spacing:.08em;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);transition:background .22s,border-color .22s,transform .22s}
-.portal-button svg{opacity:.85;flex:none;transition:transform .22s}
-.portal-button:hover{background:#121a256b;border-color:#f1e2bd;transform:translateY(-3px)}
-.portal-button:hover svg{transform:translateX(4px)}
-.portal-button:focus-visible{outline:2px solid var(--portal-gold);outline-offset:6px;background:#15202a80}
-.portal-footer{pointer-events:none;position:absolute;left:42px;right:42px;bottom:26px;display:flex;justify-content:space-between;gap:20px;z-index:5;color:var(--portal-muted);font-size:11px;letter-spacing:.04em}
-.footer-divider{padding:0 12px;color:#818992}
-.panorama-hint{position:absolute;z-index:5;bottom:calc(12.5% + 76px);left:0;right:0;text-align:center;color:var(--portal-muted);font-size:11px;letter-spacing:.04em;margin:0;pointer-events:none}.mobile-hint{display:none}html[data-renderer="fallback"] .panorama-hint{display:none}
-@media(max-width:700px){.panorama-hint{bottom:calc(11% + 72px)}.mobile-hint{display:inline}.desktop-hint{display:none}.portal-header{padding:23px 23px}.portal-brand{font-size:19px;gap:9px}.portal-brand svg{width:26px;height:26px}.portal-season{font-size:11px;letter-spacing:.02em}.portal-subject{top:0;width:100%;height:100%;left:50%;object-fit:cover;object-position:50% 0}.portal-actions{bottom:11%;width:calc(100% - 40px);gap:12px}.portal-button{min-width:0;min-height:58px;flex:1;padding:14px 17px;gap:12px;font-size:15px;letter-spacing:.04em}.portal-button svg{width:20px}.portal-footer{left:22px;right:22px;bottom:18px;font-size:11px;letter-spacing:0;display:block;text-align:center}.portal-footer>span{display:block}.portal-footer>span+span{margin-top:5px}.portal-vignette{background:linear-gradient(180deg,#03070c35,transparent 25%,transparent 54%,#03070c66 75%,#03070cf0 100%)}.footer-divider{padding:0 6px}}
-@media(max-width:390px){.portal-season{font-size:11px}.portal-brand{font-size:18px}.portal-header{padding:20px}.portal-button{padding-left:15px;padding-right:15px}}
-@media(max-height:540px) and (min-width:701px){.portal-header{padding-top:20px}.portal-actions{bottom:15%;}.portal-button{min-height:54px;padding-top:12px;padding-bottom:12px}.portal-footer{bottom:16px}}
-@media(prefers-reduced-motion:reduce){.portal-button,.portal-button svg{transition:none}.portal-button:hover,.portal-button:hover svg{transform:none}}
-
-.portal-footer a{color:var(--portal-ink);text-decoration:underline;text-underline-offset:3px;pointer-events:auto}.portal-footer a:focus-visible{outline:2px solid var(--portal-gold);outline-offset:4px}
-
-@media(max-width:699px){.portal-atmosphere{background-image:url("../assets/portal/thunder-2025-team-mobile.jpg")}}
+@font-face {
+  font-family: Plex;
+  src: url("../assets/plex-sans-medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: #20211f; font-family: Plex, "Microsoft YaHei", sans-serif; }
+.portal {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 56% 44%;
+  align-items: center;
+  overflow: hidden;
+  color: #fbfaf5;
+  background: #081627;
+}
+.portal-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #071627;
+}
+.portal-photo img {
+  display: block;
+  width: 88%;
+  margin-left: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: 32% 26%;
+  mask-image: linear-gradient(90deg, transparent, black 22%);
+}
+.portal-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #05101ee6, #08192944 18%, transparent 56%),
+    linear-gradient(90deg, #061424 4%, #081b33d6 29%, #081b3359 47%, transparent 64%);
+}
+.portal-credit {
+  position: absolute;
+  right: 5vw;
+  bottom: 4vh;
+  color: #dae5f0;
+  font: 11px/1.5 Plex, sans-serif;
+  text-underline-offset: 3px;
+}
+.portal-intro {
+  position: relative;
+  z-index: 1;
+  margin-inline-start: clamp(36px, 10vw, 220px);
+  display: grid;
+  gap: clamp(24px, 3.4vh, 44px);
+}
+h1 {
+  margin: 0;
+  font: 700 clamp(76px, 10vw, 190px)/.86 Arial, sans-serif;
+  letter-spacing: -.078em;
+  position: relative;
+  z-index: 1;
+}
+.atlas { display: block; color: #efd49a; font-family: Georgia, serif; font-weight: 400; font-style: italic; letter-spacing: -.065em; }
+.wordmark-ball { display: inline-block; position: relative; }
+.wordmark-ball.ready { color: transparent; }
+.wordmark-ball canvas { position: absolute; width: .52em; height: .52em; left: .015em; bottom: .065em; cursor: grab; touch-action: none; }
+.wordmark-ball canvas:active { cursor: grabbing; }
+.portal-actions { display: flex; flex-wrap: wrap; gap: clamp(12px, 1.2vw, 20px); }
+.portal-button {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; gap: 1em;
+  width: clamp(134px, 13vw, 196px); min-height: 50px; padding: 0 20px;
+  background: #969696; border-radius: 99px; color: #f4f3f0;
+  font-size: 15px; text-decoration: none; white-space: nowrap;
+  box-shadow: 0 5px 12px #25232125, 0 1px 2px #16161644;
+  transition: transform .18s, box-shadow .18s;
+}
+.portal-button::before, .portal-button::after { content: ""; position: absolute; pointer-events: none; }
+.portal-button::before {
+  z-index: -2; inset: -160% -10%;
+  background: repeating-conic-gradient(from 35deg, #52677d 0deg, #fff0cd 23deg, #b19b70 39deg, #536274 51deg, #e0eaf3 78deg, #52677d 90deg);
+  animation: metal-flow 8s linear infinite;
+}
+.portal-button::after { inset: 2px; border-radius: inherit; background: linear-gradient(#203751, #0b182a); z-index: -1; }
+@keyframes metal-flow { to { transform: rotate(1turn); } }
+.portal-button:hover { transform: translateY(-2px); box-shadow: 0 8px 16px #25232130; }
+.portal-button:active { transform: translateY(1px) scale(.98); }
+.portal-button:focus-visible { outline: 2px solid #efd49a; outline-offset: 4px; }
+.portal-button .ripple { pointer-events: none; position: absolute; width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(#ffffff70, transparent 70%); animation: ripple .5s ease-out both; }
+@keyframes ripple { from { transform: translate(-50%,-50%) scale(.1); } to { transform: translate(-50%,-50%) scale(2); opacity: 0; } }
+@media (max-width: 760px) {
+  .portal { grid-template-columns: minmax(0,1fr); align-content: end; justify-items: center; padding: 30px 18px max(18svh, 90px); }
+  .portal-intro { width: min(100%, 450px); margin: 0; gap: 22px; }
+  .portal-photo img { width: 100%; mask-image: none; object-position: 53% 30%; }
+  .portal-photo::after { background: linear-gradient(0deg, #05111ef5 5%, #071e3bbf 31%, transparent 70%); }
+  h1 { margin: 0; font-size: clamp(50px, 13vw, 90px); }
+  .atlas { display: inline; }
+  .portal-actions { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-button::before, .portal-button .ripple { animation: none; }
+  .portal-button { transition: none; }
+  .portal-button .ripple { display: none; }
+}
