@@ -110,6 +110,10 @@ class AnalysisTests(unittest.TestCase):
     def test_database_inventory_updates_with_session_writes(self):
         r=self.create();path=Path(self.tmp.name)/'README.md'
         text=path.read_text();self.assertIn('13,975',text);self.assertIn('player_seasons',text)
+        self.assertIn('[数据来源与补齐指南](SOURCES.md)',text)
+        self.assertIn('llimllib/nba_data',text)
+        self.assertIn('BPM 高级指标覆盖与缺口',text)
+        self.assertIn('advanced-<结束年>.html',text)
         before=text
         self.turn(r,'查看全联盟On-Off')
         self.assertNotEqual(before,path.read_text())

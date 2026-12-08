@@ -2,7 +2,7 @@
 
 > 本文件由程序自动生成。数据导入、刷新、会话创建和图表状态写入成功后同步更新；不要手改统计值。
 
-更新时间：2026-12-09T01:07:56+08:00（北京时间）
+更新时间：2026-12-09T01:13:20+08:00（北京时间）
 
 ## 存储与口径
 
@@ -42,6 +42,20 @@
 | analysis.sqlite3 | messages | 146 |
 
 赛程日期范围：2010-10-26 至 2027-04-11；已结束比赛截至 2026-12-04。
+
+## 数据来源与补齐入口
+
+完整下载地址、数据流向、更新命令、补齐格式及新增字段步骤见 [数据来源与补齐指南](SOURCES.md)。本程序启动只从仓库数据包重建 SQLite，不会自动从网上补齐缺失值。
+
+| 本地数据 | 实际来源 | 补齐位置 |
+|---|---|---|
+| 基础球员数据、赛程、球队历史 | NBA Stats，经 [llimllib/nba_data 公开归档](https://github.com/llimllib/nba_data) 获取；[字段字典](https://github.com/llimllib/nba_data/blob/main/docs/DATA_DICTIONARY.md) | 更新归档缓存，运行 collect-nba.py → build-data.py，生成 project/data/NBA-*.js、NBA-career.js、NBA-history.js |
+| BPM / OBPM / DBPM | [Basketball-Reference 年度 Advanced 表（2026示例）](https://www.basketball-reference.com/leagues/NBA_2026_advanced.html) | 缓存 other/M3/nba/advanced-<结束年>.html，构建脚本写入阵容 extras_json；未抓取或未匹配时保持缺失 |
+| On-Off | [Basketball-Reference 年度 Play-by-Play 表（2026示例）](https://www.basketball-reference.com/leagues/NBA_2026_play-by-play.html)；缺少直接值时用同场 NBA 日志估算 | 缓存 play-by-play-<结束年>.html；核对球员、球队、场次、分钟及来源标签，详见补齐指南 |
+| 逐次投篮 | 同一公开归档的 game_events 原始事件 | 重建 shots-*.js；现有紧凑包不保留比赛ID/日期/节次，补这些字段必须从原始事件重新导入 |
+| 球队城市、球馆经纬度 | 仓库维护的 project/src/venues.tsv；历季馆名取赛程快照 | 核对球队官方场馆信息后维护 TSV；并同步 database.py 的历史场址修正 |
+| 未来胜率、区间和评估指标 | 本项目 train-forecast.py 基于真实赛果训练计算 | 更新赛果后重新训练生成 forecast.js，再重新导入；这些值不是外部实际赛果 |
+| 中文球员别名 | 仓库维护的别名表及姓名解析规则 | 修改 database.py 的初始别名和 query_engine.py 的别名映射；中文名字由模型转换后仍须匹配真实ID |
 
 ## 赛季与 On-Off 覆盖
 
@@ -87,6 +101,53 @@
 | 2012 | regular_season | 515 | 478 | 511 | 4 | 0 |
 | 2011 | playoffs | 194 | 194 | 190 | 3 | 1 |
 | 2011 | regular_season | 542 | 452 | 539 | 3 | 0 |
+
+## BPM 高级指标覆盖与缺口
+
+下表是已入库的非空值数量；0 表示当前快照没有该指标，不表示球员的指标数值为零。基础数据存在也不代表高级指标已经补齐。
+
+| 赛季结束年 | 赛段 | 统计记录 | BPM 非空 | OBPM 非空 | DBPM 非空 |
+|---|---|---:|---:|---:|---:|
+| 2027 | regular_season | 493 | 0 | 0 | 0 |
+| 2026 | play_in | 91 | 0 | 0 | 0 |
+| 2026 | playoffs | 230 | 0 | 0 | 0 |
+| 2026 | regular_season | 661 | 639 | 639 | 639 |
+| 2025 | play_in | 93 | 0 | 0 | 0 |
+| 2025 | playoffs | 219 | 0 | 0 | 0 |
+| 2025 | regular_season | 654 | 631 | 631 | 631 |
+| 2024 | play_in | 85 | 0 | 0 | 0 |
+| 2024 | playoffs | 214 | 0 | 0 | 0 |
+| 2024 | regular_season | 657 | 623 | 623 | 623 |
+| 2023 | play_in | 82 | 0 | 0 | 0 |
+| 2023 | playoffs | 217 | 0 | 0 | 0 |
+| 2023 | regular_season | 609 | 585 | 585 | 585 |
+| 2022 | play_in | 83 | 0 | 0 | 0 |
+| 2022 | playoffs | 217 | 0 | 0 | 0 |
+| 2022 | regular_season | 715 | 683 | 683 | 683 |
+| 2021 | play_in | 93 | 0 | 0 | 0 |
+| 2021 | playoffs | 239 | 0 | 0 | 0 |
+| 2021 | regular_season | 626 | 594 | 594 | 594 |
+| 2020 | play_in | 18 | 0 | 0 | 0 |
+| 2020 | playoffs | 217 | 0 | 0 | 0 |
+| 2020 | regular_season | 591 | 550 | 550 | 550 |
+| 2019 | playoffs | 212 | 0 | 0 | 0 |
+| 2019 | regular_season | 622 | 569 | 569 | 569 |
+| 2018 | playoffs | 210 | 0 | 0 | 0 |
+| 2018 | regular_season | 605 | 563 | 563 | 563 |
+| 2017 | playoffs | 215 | 0 | 0 | 0 |
+| 2017 | regular_season | 542 | 494 | 494 | 494 |
+| 2016 | playoffs | 215 | 0 | 0 | 0 |
+| 2016 | regular_season | 528 | 491 | 491 | 491 |
+| 2015 | playoffs | 208 | 0 | 0 | 0 |
+| 2015 | regular_season | 575 | 529 | 529 | 529 |
+| 2014 | playoffs | 204 | 0 | 0 | 0 |
+| 2014 | regular_season | 548 | 506 | 506 | 506 |
+| 2013 | playoffs | 209 | 0 | 0 | 0 |
+| 2013 | regular_season | 523 | 484 | 484 | 484 |
+| 2012 | playoffs | 204 | 0 | 0 | 0 |
+| 2012 | regular_season | 515 | 481 | 481 | 481 |
+| 2011 | playoffs | 194 | 0 | 0 | 0 |
+| 2011 | regular_season | 542 | 497 | 497 | 497 |
 
 ## 字段结构
 

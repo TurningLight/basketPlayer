@@ -35,6 +35,7 @@ def refresh_inventory():
                 shot_count=db.execute('SELECT SUM(shot_count) FROM shot_batches').fetchone()[0] or 0
                 lines.append(f'| nba.sqlite3 | shot_batches 内逐次投篮总数 | {shot_count:,} |')
             coverage = db.execute('SELECT season,stage,COUNT(*) AS records,COUNT(DISTINCT player_id) AS players,SUM(onoff_source="basketball_reference") AS direct,SUM(onoff_source="estimated") AS estimated,SUM(onoff IS NULL) AS missing FROM player_seasons GROUP BY season,stage ORDER BY season DESC,stage').fetchall()
+            advanced_coverage = db.execute('SELECT season,stage,COUNT(*) AS records,SUM(json_extract(extras_json,"$.bpm") IS NOT NULL) AS bpm,SUM(json_extract(extras_json,"$.obpm") IS NOT NULL) AS obpm,SUM(json_extract(extras_json,"$.dbpm") IS NOT NULL) AS dbpm FROM player_seasons GROUP BY season,stage ORDER BY season DESC,stage').fetchall()
             schema = db.execute('SELECT name,type FROM sqlite_master WHERE type IN ("table","view") AND name NOT LIKE "sqlite_%" ORDER BY name').fetchall()
             fields = {r['name']:[(f['name'],f['type']) for f in db.execute(f'PRAGMA table_info({r["name"]})')] for r in schema}
             sources = db.execute('SELECT path,sha256 FROM source_files ORDER BY path').fetchall()
@@ -43,8 +44,22 @@ def refresh_inventory():
             for name in ['sessions','revisions','messages']:
                 lines.append(f'| analysis.sqlite3 | {name} | {db.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]:,} |')
         lines += ['',f'赛程日期范围：{dates[0]} 至 {dates[1]}；已结束比赛截至 {dates[2]}。', '',
+            '## 数据来源与补齐入口', '',
+            '完整下载地址、数据流向、更新命令、补齐格式及新增字段步骤见 [数据来源与补齐指南](SOURCES.md)。本程序启动只从仓库数据包重建 SQLite，不会自动从网上补齐缺失值。', '',
+            '| 本地数据 | 实际来源 | 补齐位置 |', '|---|---|---|',
+            '| 基础球员数据、赛程、球队历史 | NBA Stats，经 [llimllib/nba_data 公开归档](https://github.com/llimllib/nba_data) 获取；[字段字典](https://github.com/llimllib/nba_data/blob/main/docs/DATA_DICTIONARY.md) | 更新归档缓存，运行 collect-nba.py → build-data.py，生成 project/data/NBA-*.js、NBA-career.js、NBA-history.js |',
+            '| BPM / OBPM / DBPM | [Basketball-Reference 年度 Advanced 表（2026示例）](https://www.basketball-reference.com/leagues/NBA_2026_advanced.html) | 缓存 other/M3/nba/advanced-<结束年>.html，构建脚本写入阵容 extras_json；未抓取或未匹配时保持缺失 |',
+            '| On-Off | [Basketball-Reference 年度 Play-by-Play 表（2026示例）](https://www.basketball-reference.com/leagues/NBA_2026_play-by-play.html)；缺少直接值时用同场 NBA 日志估算 | 缓存 play-by-play-<结束年>.html；核对球员、球队、场次、分钟及来源标签，详见补齐指南 |',
+            '| 逐次投篮 | 同一公开归档的 game_events 原始事件 | 重建 shots-*.js；现有紧凑包不保留比赛ID/日期/节次，补这些字段必须从原始事件重新导入 |',
+            '| 球队城市、球馆经纬度 | 仓库维护的 project/src/venues.tsv；历季馆名取赛程快照 | 核对球队官方场馆信息后维护 TSV；并同步 database.py 的历史场址修正 |',
+            '| 未来胜率、区间和评估指标 | 本项目 train-forecast.py 基于真实赛果训练计算 | 更新赛果后重新训练生成 forecast.js，再重新导入；这些值不是外部实际赛果 |',
+            '| 中文球员别名 | 仓库维护的别名表及姓名解析规则 | 修改 database.py 的初始别名和 query_engine.py 的别名映射；中文名字由模型转换后仍须匹配真实ID |', '',
             '## 赛季与 On-Off 覆盖', '', '| 赛季结束年 | 赛段 | 统计记录 | 不重复球员 | 直接来源 | 估算 | 缺失 |', '|---|---|---:|---:|---:|---:|---:|']
         lines += ['| '+' | '.join(map(str,tuple(r)))+' |' for r in coverage]
+        lines += ['', '## BPM 高级指标覆盖与缺口', '',
+            '下表是已入库的非空值数量；0 表示当前快照没有该指标，不表示球员的指标数值为零。基础数据存在也不代表高级指标已经补齐。', '',
+            '| 赛季结束年 | 赛段 | 统计记录 | BPM 非空 | OBPM 非空 | DBPM 非空 |', '|---|---|---:|---:|---:|---:|']
+        lines += ['| '+' | '.join(map(str,tuple(r)))+' |' for r in advanced_coverage]
         lines += ['', '## 字段结构', '']
         for name, columns in fields.items():
             lines += [f'### {name}', '', ', '.join(f'`{field}` ({kind or "derived"})' for field,kind in columns), '']
