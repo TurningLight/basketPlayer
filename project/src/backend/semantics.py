@@ -38,6 +38,16 @@ class Query(BaseModel):
     limit:int|None=Field(None,ge=1,le=10000,description='只有用户要求前N/后N时设置，排序后取N')
     bins:int=Field(20,ge=5,le=100)
     bin_by:dict[str,float]=Field(default_factory=dict,max_length=2,description='分组前按间隔分箱，例如投篮热图shot_x:2,shot_y:2')
+class ChartDesign(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    theme:Literal['court','editorial','colorblind']|None=None
+    radar_scale:Literal['reference','percentile']|None=None
+    radar_scope:Literal['league','query']|None=None
+    radar_shape:Literal['polygon','circle']|None=None
+    show_reference:bool|None=None
+    area_opacity:float|None=Field(None,ge=0,le=.5)
+    line_type:Literal['solid','dashed','dotted']|None=None
+
 class Panel(BaseModel):
     model_config=ConfigDict(extra='forbid')
     chart_type:ChartType='bar'
@@ -48,6 +58,7 @@ class Panel(BaseModel):
     series_by:str|None=Field(None,max_length=80)
     size_by:str|None=Field(None,max_length=80)
     title:str=Field('',max_length=100)
+    design:ChartDesign|None=None
 class Plan(BaseModel):
     model_config=ConfigDict(extra='forbid')
     action:Literal['create','highlight','style','select','clear','undo','restore','clarify','navigate']
@@ -84,6 +95,7 @@ class Plan(BaseModel):
     font_size:int|None=Field(None,ge=10,le=28)
     line_width:float|None=Field(None,ge=.5,le=12)
     background:str|None=Field(None,pattern=r'^#[0-9a-fA-F]{6}$')
+    design:ChartDesign|None=None
     revision:int|None=Field(None,ge=0)
     target_page:Literal['standings','players','player','forecast','events']|None=None
     message:str=Field('',max_length=500)

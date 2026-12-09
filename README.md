@@ -12,13 +12,50 @@ python3 -m venv .venv
 PYTHONPATH=project/src .venv/bin/python -m backend
 ```
 
-打开 [http://127.0.0.1:8000/](http://127.0.0.1:8000/)。原生 HTML、CSS 和 JavaScript，无需前端构建。后端启动时自动建立并更新 `database/` 中的 SQLite 数据库和 [数据清单](database/README.md)。只浏览原有静态分析页仍可用 `python3 -m http.server 8000 --bind 127.0.0.1 --directory project`，但不能使用新的分析 API。
+打开 [http://127.0.0.1:8000/](http://127.0.0.1:8000/)。原生 HTML、CSS 和 JavaScript，普通启动无需前端构建；Flint 图表编译产物已随仓库保存，修改编译适配层时执行 `npm ci && npm run build:charts`。后端启动时自动建立并更新 `database/` 中的 SQLite 数据库和 [数据清单](database/README.md)。只浏览原有静态分析页仍可用 `python3 -m http.server 8000 --bind 127.0.0.1 --directory project`，但不能使用新的分析 API。
 
 动态分析入口为 [analysis.html](http://127.0.0.1:8000/analysis.html)，支持全联盟 On-Off 查询、高亮、框选、样式调整、撤销和版本恢复。无 Key 时明确使用有限的本地规则；云端千问和 ASR 的获取、配置与验证见 [API 接入文档](docs/API_SETUP.md)，架构及范围见 [On-Off 框架说明](docs/ANALYSIS_ARCHITECTURE.md)。真实云调用需自行填写 `.env`，不要把 Key 写进文档或前端。
 
+## 绘图 Skill 部署教程
+
+本项目选择 **Microsoft Flint chart-author + 本地 ECharts 编译器**，并适配篮球雷达的参照、百分位及连续高亮。skill 随仓库部署，由应用中的千问读取；不需要安装到个人 Codex/Claude 技能目录，不需要另开绘图模型、Flint 账号或 MCP 服务。
+
+首次部署（macOS/Linux，所有命令在仓库根目录执行；Python 3.11+，重建图表时建议 Node.js 22/24 LTS 和 npm）：
+
+```bash
+git clone https://github.com/TurningLight/basketPlayer.git
+cd basketPlayer
+python3 -m venv .venv
+.venv/bin/python -m pip install -r project/src/backend/requirements-lock.txt
+# 已有 .env 时保留它；只在首次部署时创建配置文件。
+test -f .env || cp .env.example .env
+chmod 600 .env
+```
+
+在本机编辑 `.env`，按 [API 配置教程](docs/API_SETUP.md) 填入同一百炼业务空间的 `DASHSCOPE_API_KEY`、`QWEN_BASE_URL`、`QWEN_ASR_WS_URL`，保留配置模板中的 Plus/Max/ASR 模型ID。只填 Key 不等于模型权限已开通；不要提交真实配置。已有配置无需新增任何 skill 专用变量。
+
+仓库已包含可用的 `project/src/vendor/flint-compiler.min.js`，直接启动即可：
+
+```bash
+PYTHONPATH=project/src .venv/bin/python -m backend
+```
+
+打开 [语音助手](http://127.0.0.1:8000/voice.html) 或 [文字分析](http://127.0.0.1:8000/analysis.html)。首次启动自动从 `project/data/` 重建本地数据库，无需下载本机的 SQLite 文件。示例：“为哈登绘制2025赛季五维雷达图，使用场均得分、篮板、助攻、三分命中率、真实命中率，显示联盟百分位”，再追问“加入东契奇，蓝橙配色，取消填充”。没有云配置时仅支持有限本地规则，不具备完整自由意图理解。
+
+如需修改或重新构建绘图适配层：
+
+```bash
+npm ci
+npm run build:charts
+npm run test:charts
+PYTHONPATH=project/src .venv/bin/python -m unittest discover -s project/src/backend/tests
+```
+
+`npm ci` 按锁文件安装 `flint-chart@1.2.1` 和构建依赖，无需全局安装 Flint。部署时保留完整 `project/`、`package*.json`、后端 skill 的 Markdown 文件及许可证。更改技能/后端后重启服务，更改前端后刷新浏览器。详细目录、验收方法及故障处理见 [绘图 Skill 部署说明](docs/CHART_SKILL.md#首次部署与验收)。
+
 ## 页面与导航
 
-首页是全屏冠军主题3D视觉入口，保留「我的主队」「赛事总览」两个透明按钮。背景为2025年雷霆共同举杯现场高清实拍（Kyle Terada/Imagn Images，Thunder Wire/Yahoo Sports），原件8640×5760，桌面派生4K纹理，手机单独1920纹理。Depth Anything V2 Small估计相对深度驱动约9.9万顶点的2.5D表面，保留真实照片内容，可拖动、缩放和键盘浏览。没有生成式人物/背景补绘；不是完整多视角或360度重建。减少动态效果偏好会静止场景，WebGL不可用时保留图像和普通入口链接。
+首页是全屏冠军主题3D视觉入口，首行是「我的主队」「赛事总览」，下方是透明线框、手写艺术字「Say what you wanna」语音入口。背景为2025年雷霆共同举杯现场高清实拍（Kyle Terada/Imagn Images，Thunder Wire/Yahoo Sports），原件8640×5760，桌面派生4K纹理，手机单独1920纹理。Depth Anything V2 Small估计相对深度驱动约9.9万顶点的2.5D表面，保留真实照片内容，可拖动、缩放和键盘浏览。没有生成式人物/背景补绘；不是完整多视角或360度重建。减少动态效果偏好会静止场景，WebGL不可用时保留图像和普通入口链接。
 
 | 模块 | 路径 | 功能 |
 | --- | --- | --- |
@@ -77,9 +114,11 @@ node project/src/check-onoff.cjs
 | `project/assets/` | NBA 队徽、页面字体及字体许可 |
 | `proof-material/` | 课程阶段材料、模型评估和改版核验记录 |
 
-NBA 数据来自 NBA Stats 公开归档、Basketball-Reference；字体 IBM Plex Sans 遵循随附 OFL 许可。Actual EPM 保留发布方链接。
+NBA 数据来自 NBA Stats 公开归档、Basketball-Reference；字体 IBM Plex Sans、Caveat 遵循随附 OFL 许可。Actual EPM 保留发布方链接。
 
 
 ### 通用语音分析
+
+已接入 Microsoft Flint 专业绘图 skill 与本地编译器，支持受控主题、雷达联盟参照/数值百分位、原值提示、中位线及连续个性化调整，无需新增 API Key。选型、实现路径、示例和维护见 [专业绘图接入](docs/CHART_SKILL.md)。
 
 语音助手支持对10类本地历史数据进行条件筛选、前N排序、跨季比较、分组统计及实时图形组合；可继续语音调整姓名高亮、颜色、图例、标签、方向等。示例：“场均得分前20名”“比较东契奇与塔图姆的历年得分”“出场至少20场的BPM排名”。配置复用现有千问ASR/Plus/Max，详见 [API接入](docs/API_SETUP.md) 与 [通用分析架构](docs/ANALYSIS_ARCHITECTURE.md)。

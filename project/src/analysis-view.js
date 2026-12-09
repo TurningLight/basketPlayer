@@ -15,9 +15,9 @@ window.CourtAnalysisView=class {
     const state=this.state,focus=state.highlight,base=state.view_style,p=state.presentation||{};
     const yes=state.selection.includes(row.record_id)||focus.record_ids.includes(row.record_id),active=state.selection.length+focus.record_ids.length;
     const saved=state.record_styles?.[row.record_id],style=saved|| (yes?focus:base);
-    const palette=p.colors||['#8bc9d1','#d4b985','#ab9ed9','#d798a5','#95b99a','#8faed3'];
-    const grouped=state.chart.series_by;
-    const color=saved?.color|| (yes?focus.color:grouped?palette[index%palette.length]:p.colors?palette[index%palette.length]:base.color);
+    const palette=this.chartPalette||p.colors||['#8bc9d1','#d4b985','#ab9ed9','#d798a5','#95b99a','#8faed3'];
+    const grouped=(this.activeConfig||state.chart).series_by;
+    const color=saved?.color|| (yes?focus.color:grouped?palette[index%palette.length]:p.colors?palette[index%palette.length]:base.color==='#8bc9d1'?palette[0]:base.color);
     return {color,opacity:yes?(style.opacity??1):active?focus.other_opacity:style.opacity??base.opacity,
       borderWidth:yes||saved?style.outline_width||0:0,borderColor:'#f0eff8'};
   }
@@ -56,30 +56,45 @@ window.CourtAnalysisView=class {
         const fields=[...new Set([config.x,config.y,...(config.metrics||[]),'player_name','team_name'].filter(key=>key&&(this.metadata.fields?.[key]||data[0]?.[key]!=null)))];
         this.hosts[i].innerHTML='<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>'+fields.map(key=>'<th style="text-align:left;padding:8px;border-bottom:1px solid #353340">'+esc(this.field(key).label)+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr data-record="'+esc(row.record_id)+'" style="cursor:pointer">'+fields.map(key=>'<td style="padding:8px;border-bottom:1px solid #353340">'+esc(fmt(row[key]))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
         if(i===0)this.plotted=data;
-      }else this.charts[i].setOption(this.option(config,data,configs.length>1),true);
+      }else {
+        this.renderSize={width:this.hosts[i].clientWidth,height:this.hosts[i].clientHeight};
+        const option=this.option(config,data,configs.length>1);
+        this.hosts[i].dataset.chartCompiler=option._courtCompiler||'native-compatibility';
+        this.charts[i].setOption(option,true);
+      }
     });this.metrics=metrics;this.metadata=metadata;
     this.suppressBrush=false;this.resize();this.brush(this.brushOn&&state.chart.type==='scatter');
     return state.chart.type==='table'?rows.length:this.plotted.length;
   }
   option(config,rows,multiple) {
+    this.activeConfig=config;
+    const p=this.state.presentation||{},design={...(p.design||{}),...Object.fromEntries(Object.entries(config.design||{}).filter(([,v])=>v!=null))};
+    this.chartPalette=p.colors||window.CourtChartCompiler?.themes[design.theme||'court']?.colors||['#8bc9d1','#d4b985','#ab9ed9','#d798a5','#95b99a','#8faed3'];
+    const native=this.nativeOption(config,rows,multiple);
+    if(!window.CourtChartCompiler)throw new Error('专业绘图组件未加载，请刷新页面后重试。');
+    return window.CourtChartCompiler.compose(native,config,p,this.renderSize);
+  }
+  nativeOption(config,rows,multiple) {
     const {x,y,type}=config,state=this.state,query=config.query||state.query,p=state.presentation||{},esc=CourtAnalysisView.escape,fmt=CourtAnalysisView.number;
+    const capturedFields=this.metadata?.fields||{},capturedMetrics=this.metrics||{};
+    const field=key=>capturedFields[key]||capturedMetrics[key]||{label:key,unit:''};
     const ys=config.metrics?.length?config.metrics:[y],numeric=value=>typeof value==='number'&&Number.isFinite(value);
-    const plotted=rows.filter(r=>type==='heatmap'?r[x]!=null&&r[y]!=null:numeric(r[y])&&(type!=='scatter'||numeric(r[x])));
+    const plotted=rows.filter(r=>type==='heatmap'?r[x]!=null&&r[y]!=null:type==='radar'?ys.every(k=>numeric(r[k])):numeric(r[y])&&(type!=='scatter'||numeric(r[x])));
     if(config===state.chart)this.plotted=plotted;
-    const palette=p.colors||['#8bc9d1','#d4b985','#ab9ed9','#d798a5','#95b99a','#8faed3'];
+    const palette=this.chartPalette;
     const seriesField=config.series_by;
     const groups=seriesField?[...new Set(plotted.map(r=>String(r[seriesField]??'缺失')))]:[''];
     const selected=new Set([...state.selection,...state.highlight.record_ids]);
     const labels=p.labels??false,font=p.font_size||12;
     const base={color:palette,animationDuration:180,animationDurationUpdate:180,backgroundColor:p.background||'transparent',
       textStyle:{fontFamily:'IBM Plex Sans, PingFang SC, sans-serif',fontSize:font,color:'#acb4bd'},
-      title:multiple?{text:config===state.chart?this.field(y).label:config.title||this.field(y).label,left:12,top:5,textStyle:{color:'#f0eff8',fontSize:14,fontWeight:500,width:Math.max(120,this.element.clientWidth/2-32),overflow:'truncate'}}:undefined,
+      title:multiple?{text:config===state.chart?field(y).label:config.title||field(y).label,left:12,top:5,textStyle:{color:'#f0eff8',fontSize:14,fontWeight:500,width:Math.max(120,this.element.clientWidth/2-32),overflow:'truncate'}}:undefined,
       toolbox:{show:false},legend:{show:p.legend??(groups.length>1||ys.length>1||['pie','donut','radar'].includes(type)),type:'scroll',top:multiple?28:2,textStyle:{color:'#b8b4c8',fontSize:font}},
       tooltip:{confine:true,backgroundColor:'#1c2025',borderColor:'#46515c',textStyle:{color:'#f0eff8'},formatter:params=>{
         const v=Array.isArray(params)?params[0]:params,r=v.data?.record;
         if(!r)return esc(v.name||v.seriesName)+'<br>'+esc(Array.isArray(v.value)?v.value.join(' / '):fmt(v.value));
         const keys=[...new Set([x,y,...ys,config.size_by,'onoff_source'])].filter(k=>k&&r[k]!=null);
-        return '<strong>'+esc(r.player_name||r.team_name||r.label)+'</strong><br>'+keys.map(k=>esc(this.field(k).label)+'：'+esc(k==='onoff_source'?CourtAnalysisView.source(r[k]):fmt(r[k]))+' '+esc(this.field(k).unit||'')).join('<br>');
+        return '<strong>'+esc(r.player_name||r.team_name||r.label)+'</strong><br>'+keys.map(k=>esc(field(k).label)+'：'+esc(k==='onoff_source'?CourtAnalysisView.source(r[k]):fmt(r[k]))+' '+esc(field(k).unit||'')).join('<br>');
       }}};
     const style=(r,i)=>this.item(r,i);
     const point=(r,i,value)=>({name:String(r.player_name||r.team_name||r.label),value,record:r,record_id:r.record_id,
@@ -87,8 +102,41 @@ window.CourtAnalysisView=class {
       label:{show:labels||selected.has(r.record_id)&&selected.size<=5,formatter:()=>String(r.player_name||r.team_name||r.label),color:'#f0eff8',fontSize:font,fontWeight:selected.has(r.record_id)?600:400,position:'top'}});
     if(type==='pie'||type==='donut')return {...base,series:[{type:'pie',radius:type==='donut'?['38%','66%']:'66%',center:['50%','53%'],avoidLabelOverlap:true,label:{show:labels,color:'#f0eff8',fontSize:font},data:plotted.map((r,i)=>({...point(r,i,r[y]),name:String(r[x]??r.label),itemStyle:{...style(r,i),color:selected.has(r.record_id)||state.record_styles?.[r.record_id]?style(r,i).color:palette[i%palette.length]}}))}]};
     if(type==='radar') {
-      const axes=ys.map(key=>{const values=plotted.map(r=>r[key]).filter(numeric);return {name:this.field(key).label+(!multiple&&this.field(key).unit?' ('+this.field(key).unit+')':''),min:Math.min(0,...values),max:Math.max(1,...values)*1.1};});
-      return {...base,radar:{indicator:axes,radius:multiple?'46%':'62%',nameGap:multiple?8:15,splitNumber:4,axisName:{color:'#b8b4c8',fontSize:multiple?Math.min(font,11):font},splitLine:{lineStyle:{color:'#353340'}},splitArea:{show:false},axisLine:{lineStyle:{color:'#353340'}}},series:[{type:'radar',data:plotted.filter(r=>ys.every(k=>numeric(r[k]))).map((r,i)=>({...point(r,i,ys.map(k=>r[k])),name:String(r[x]??r.label),lineStyle:{width:p.line_width||2},areaStyle:{opacity:.08},itemStyle:{...style(r,i),color:selected.has(r.record_id)||state.record_styles?.[r.record_id]?style(r,i).color:palette[i%palette.length]}}))}]};
+      const design={...(p.design||{}),...Object.fromEntries(Object.entries(config.design||{}).filter(([,v])=>v!=null))};
+      const reference=this.metadata?.radar,percentile=reference?.scale==='percentile';
+      const axes=ys.map(key=>{
+        const values=plotted.map(r=>r[key]).filter(numeric),axis=reference?.axes[key];
+        const min=percentile?0:axis?.min??Math.min(0,...values),max=percentile?100:axis?.max??Math.max(1,...values)*1.1;
+        return {name:field(key).label+(percentile?'':'\n'+fmt(min)+'–'+fmt(max)+(field(key).unit?' '+field(key).unit:'')),min,max};
+      });
+      const nameCounts=new Map();for(const r of plotted){const n=String(r[x]??r.label);nameCounts.set(n,(nameCounts.get(n)||0)+1);}
+      const polygons=plotted.map((r,i)=>{
+        const s=style(r,i),saved=state.record_styles?.[r.record_id],focus=selected.has(r.record_id);
+        const name=String(r[x]??r.label)+(nameCounts.get(String(r[x]??r.label))>1?' · '+(r.abbreviation||r.team_name||'')+' · '+r.season:'');
+        const color=focus||saved?s.color:palette[i%palette.length];
+        return {...point(r,i,ys.map(k=>percentile?reference.scores[r.record_id]?.[k]:r[k])),name,
+          symbol:p.symbol||(design.theme==='colorblind'?['circle','diamond','triangle','rect'][i%4]:'circle'),
+          lineStyle:{color,width:Math.max(p.line_width||2,focus||saved?(saved||state.highlight).outline_width||0:0),opacity:s.opacity,type:design.line_type||(design.theme==='colorblind'&&i%2?'dashed':'solid')},
+          areaStyle:{color,opacity:(design.area_opacity??(plotted.length>4?.035:.12))*s.opacity},
+          itemStyle:{...s,color},symbolSize:(focus?6:4)*(saved?.size_scale|| (focus?state.highlight.size_scale:1)),
+          label:{show:p.labels===true,color:'#edf0f2',fontSize:font,formatter:params=>fmt(params.value)},
+          percentile_values:percentile?reference.scores[r.record_id]:null};
+      });
+      const names=polygons.map(d=>d.name);
+      if(design.show_reference&&reference) {
+        const name=percentile?'参照中位数（百分位）':'参照中位数';names.push(name);
+        polygons.push({name,value:ys.map(k=>percentile?reference.axes[k].median_percentile:reference.axes[k].median),
+          symbol:'none',lineStyle:{color:'#acb4bd',width:1.5,type:'dashed',opacity:.7},itemStyle:{color:'#acb4bd'},areaStyle:{opacity:0},silent:true});
+      }
+      const size=this.renderSize||{width:720,height:480},radius=Math.max(45,Math.min(size.width/2-(multiple?100:120),size.height/2-76));
+      const tooltip={...base.tooltip,formatter:params=>{
+        const d=params.data,r=d.record;if(!r)return esc(d.name)+'<br>'+ys.map((k,i)=>esc(field(k).label)+'：'+fmt(d.value[i])+(percentile?' 百分位':' '+esc(field(k).unit))).join('<br>');
+        return '<strong>'+esc(d.name)+'</strong><br>'+ys.map(k=>esc(field(k).label)+'：'+fmt(r[k])+' '+esc(field(k).unit)+(percentile?' <span>· P'+fmt(reference.scores[r.record_id][k])+'</span>':'')).join('<br>');
+      }};
+      return {...base,tooltip,legend:{...base.legend,data:names,top:undefined,bottom:4,left:'center'},
+        radar:{indicator:axes,radius,center:['50%','47%'],shape:design.radar_shape||'polygon',nameGap:14,splitNumber:4,
+          axisName:{color:'#acb4bd',fontSize:font,lineHeight:18},splitLine:{lineStyle:{color:'#2a3036'}},axisLine:{lineStyle:{color:'#2a3036'}}},
+        series:[{type:'radar',data:polygons}]};
     }
     if(type==='heatmap') {
       const axisValues=key=>{let values=[...new Set(plotted.map(r=>r[key]))].sort((a,b)=>typeof a==='number'?a-b:String(a).localeCompare(String(b)));const step=query.bin_by?.[key];if(step&&values.length&&values.every(numeric)&&(values.at(-1)-values[0])/step<=200)values=Array.from({length:Math.round((values.at(-1)-values[0])/step)+1},(_,i)=>Number((values[0]+i*step).toFixed(6)));return values;};
@@ -97,7 +145,7 @@ window.CourtAnalysisView=class {
       const bins=new Map();
       for(const r of plotted){const key=JSON.stringify([r[x],r[y]]);if(!bins.has(key))bins.set(key,{x:r[x],y:r[y],value:0,ids:[]});const cell=bins.get(key);cell.value+=numeric(r[z])?r[z]:1;cell.ids.push(r.record_id);}
       const data=[...bins.values()].map(c=>({value:[xs.indexOf(c.x),yv.indexOf(c.y),c.value],name:fmt(c.x)+' / '+fmt(c.y),record_ids:c.ids}));
-      return {...base,grid:{top:multiple?60:40,right:35,bottom:90,left:70},xAxis:{type:'category',data:xs,name:this.field(x).label,axisLabel:{color:'#acb4bd'}},yAxis:{type:'category',data:yv,name:this.field(y).label,axisLabel:{color:'#acb4bd'}},visualMap:{min:0,max:Math.max(1,...data.map(d=>d.value[2])),calculable:true,orient:'horizontal',left:'center',bottom:10,textStyle:{color:'#b8b4c8'},inRange:{color:['#202533',...(p.colors||['#65799d','#c5b6ee','#efd49a'])]}},series:[{type:'heatmap',data,progressive:0,label:{show:labels,color:'#f0eff8'},emphasis:{itemStyle:{borderWidth:2,borderColor:'#f0eff8'}}}]};
+      return {...base,grid:{top:multiple?60:40,right:35,bottom:90,left:70},xAxis:{type:'category',data:xs,name:field(x).label,axisLabel:{color:'#acb4bd'}},yAxis:{type:'category',data:yv,name:field(y).label,axisLabel:{color:'#acb4bd'}},visualMap:{min:0,max:Math.max(1,...data.map(d=>d.value[2])),calculable:true,orient:'horizontal',left:'center',bottom:10,textStyle:{color:'#b8b4c8'},inRange:{color:['#202533',...(p.colors||['#65799d','#c5b6ee','#efd49a'])]}},series:[{type:'heatmap',data,progressive:0,label:{show:labels,color:'#f0eff8'},emphasis:{itemStyle:{borderWidth:2,borderColor:'#f0eff8'}}}]};
     }
     let data=plotted;
     if(type==='histogram') {
@@ -110,10 +158,10 @@ window.CourtAnalysisView=class {
       const names=[...new Set(plotted.map(r=>String(r[x]??'全部')))];
       const quantile=(v,q)=>{const at=(v.length-1)*q,lo=Math.floor(at);return v[lo]+(v[Math.ceil(at)]-v[lo])*(at-lo);};
       const items=names.map(name=>{const rs=plotted.filter(r=>String(r[x]??'全部')===name),v=rs.map(r=>r[y]).sort((a,b)=>a-b);return {name,value:[v[0],quantile(v,.25),quantile(v,.5),quantile(v,.75),v.at(-1)],record_ids:rs.map(r=>r.record_id)};});
-      return {...base,grid:{top:45,right:25,bottom:65,left:70},xAxis:{type:'category',data:names,axisLabel:{color:'#acb4bd',width:90,overflow:'truncate'}},yAxis:{type:'value',name:this.field(y).label,splitLine:{show:p.grid!==false,lineStyle:{color:'#2a3036'}}},series:[{type:'boxplot',data:items,itemStyle:{color:palette[0],borderColor:'#c5b6ee'}}]};
+      return {...base,grid:{top:45,right:25,bottom:65,left:70},xAxis:{type:'category',data:names,axisLabel:{color:'#acb4bd',width:90,overflow:'truncate'}},yAxis:{type:'value',name:field(y).label,splitLine:{show:p.grid!==false,lineStyle:{color:'#2a3036'}}},series:[{type:'boxplot',data:items,itemStyle:{color:palette[0],borderColor:'#c5b6ee'}}]};
     }
     const isScatter=type==='scatter',isBar=type==='bar',horizontal=isBar&&(p.orientation||'horizontal')==='horizontal';
-    const continuous=!isScatter&&!isBar&&['number','date'].includes(this.field(x).type);
+    const continuous=!isScatter&&!isBar&&['number','date'].includes(field(x).type);
     if(isBar&&!query.sort?.length)data=[...data].sort((a,b)=>b[y]-a[y]);
     const rawCategories=data.map(r=>String(r[x]??r.label));
     const duplicates=new Set(rawCategories.filter((v,i)=>rawCategories.indexOf(v)!==i));
@@ -122,9 +170,9 @@ window.CourtAnalysisView=class {
       return isBar&&!seriesField&&duplicates.has(value)?value+' · '+(r.abbreviation||r.team_name||r.season||r.record_id):value;
     };
     const categories=[...new Set(data.map(categoryValue))];
-    const valueAxis=key=>({type:'value',name:this.field(key).label+(!multiple&&this.field(key).unit?' ('+this.field(key).unit+')':''),nameLocation:'middle',nameGap:horizontal?32:48,axisLabel:{color:'#acb4bd'},splitLine:{show:p.grid!==false,lineStyle:{color:'#2a3036'}}});
+    const valueAxis=key=>({type:'value',name:field(key).label+(!multiple&&field(key).unit?' ('+field(key).unit+')':''),nameLocation:'middle',nameGap:horizontal?32:48,axisLabel:{color:'#acb4bd'},splitLine:{show:p.grid!==false,lineStyle:{color:'#2a3036'}}});
     const category={type:'category',data:categories,inverse:horizontal,axisLabel:{color:'#acb4bd',width:horizontal?130:85,overflow:'truncate',rotate:!horizontal&&categories.length>8?35:0,interval:!horizontal&&categories.length<=30?0:'auto'},axisLine:{lineStyle:{color:'#46515c'}}};
-    const xa=isScatter?valueAxis(x):horizontal?valueAxis(y):continuous?{...valueAxis(x),scale:true,min:'dataMin',max:'dataMax',type:this.field(x).type==='date'?'time':'value',axisLabel:{color:'#acb4bd',...(x==='season'?{formatter:v=>String(Math.round(v))}:{} )},...(x==='season'?{minInterval:1}: {})}:category;
+    const xa=isScatter?valueAxis(x):horizontal?valueAxis(y):continuous?{...valueAxis(x),scale:true,min:'dataMin',max:'dataMax',type:field(x).type==='date'?'time':'value',axisLabel:{color:'#acb4bd',...(x==='season'?{formatter:v=>String(Math.round(v))}:{} )},...(x==='season'?{minInterval:1}: {})}:category;
     const ya=horizontal?category:valueAxis(y);
     const series=[];
     for(const [gi,group] of groups.entries())for(const [mi,metric] of ys.entries()) {
@@ -135,7 +183,7 @@ window.CourtAnalysisView=class {
       else if(continuous)values=records.map((r,i)=>({...point(r,seriesField?gi:i,[r[x],r[metric]]),label:{show:labels,position:'top',color:'#f0eff8'}}));
       else values=categories.map((category,index)=>{const r=records.find(r=>categoryValue(r)===category);return r?{...point(r,seriesField?gi:index,r[metric]),label:{show:labels||selected.has(r.record_id),formatter:params=>labels?fmt(params.value):String(r.player_name||r.team_name||r.label),position:horizontal?'right':'top',color:'#f0eff8',fontSize:font}}:null;});
       if(ys.length>1)for(const value of values)if(value&&!selected.has(value.record_id)&&!state.record_styles?.[value.record_id])value.itemStyle.color=palette[(gi+mi)%palette.length];
-      series.push({name:[group,ys.length>1?this.field(metric).label:''].filter(Boolean).join(' · ')||this.field(metric).label,type:isScatter?'scatter':isBar?'bar':'line',data:values,
+      series.push({name:[group,ys.length>1?field(metric).label:''].filter(Boolean).join(' · ')||field(metric).label,type:isScatter?'scatter':isBar?'bar':'line',data:values,
         itemStyle:ys.length>1?{color:palette[(gi+mi)%palette.length]}:undefined,
         symbol:p.symbol||'circle',smooth:p.smooth??false,showSymbol:records.length<150,stack:p.stack?'total':undefined,
         lineStyle:{width:p.line_width||2},areaStyle:type==='area'?{opacity:.16}:undefined,barMaxWidth:Math.min(50,20*state.view_style.size_scale),emphasis:{scale:1.4,itemStyle:{opacity:1}},clip:true});
@@ -158,6 +206,12 @@ window.CourtAnalysisView=class {
     this.tableBody.innerHTML=sorted.map(r=>'<tr'+(active.has(r.record_id)?' class="selected" style="--row-focus:'+esc(state.highlight.color)+'"':'')+'>'+columns.map(k=>'<td>'+(k==='player_name'||k==='team_name'?'<button type="button" data-entity="'+esc(r.player_id||r.team_id||r[k])+'">'+esc(r[k])+'</button>':esc(k==='onoff_source'?CourtAnalysisView.source(r[k]):fmt(r[k])))+'</td>').join('')+'</tr>').join('');
   }
   brush(active){this.brushOn=active;this.chart?.dispatchAction({type:'takeGlobalCursor',key:'brush',brushOption:{brushType:active?'rect':false}});}
-  resize(){this.charts.forEach(c=>c?.resize());}
+  resize(){this.charts.forEach((c,i)=>{
+    c?.resize();const config=i===0?this.state?.chart:this.state?.chart?.panels?.[i-1];
+    if(c&&(config?.type||config?.chart_type)==='radar') {
+      const host=this.hosts[i],radius=Math.max(45,Math.min(host.clientWidth/2-(this.charts.length>1?100:120),host.clientHeight/2-76));
+      c.setOption({radar:{radius}});
+    }
+  });}
   dispose(){this.resizeObserver.disconnect();this.charts.forEach(c=>c?.dispose());}
 };

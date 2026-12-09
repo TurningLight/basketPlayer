@@ -1,4 +1,10 @@
 @font-face {
+  font-family: "Caveat";
+  src: url("../assets/caveat-variable.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
   font-family: Plex;
   src: url("../assets/plex-sans-medium.ttf") format("truetype");
   font-weight: 500;
@@ -68,7 +74,7 @@ h1 {
 .wordmark-ball.ready { color: transparent; }
 .wordmark-ball canvas { position: absolute; width: .52em; height: .52em; left: .015em; bottom: .065em; cursor: grab; touch-action: none; }
 .wordmark-ball canvas:active { cursor: grabbing; }
-.portal-actions { display: flex; flex-wrap: nowrap; gap: clamp(10px, 1.2vw, 20px); width: max-content; max-width: calc(100vw - 2 * clamp(36px, 10vw, 220px)); }
+.portal-actions { display: grid; grid-template-columns: repeat(2, clamp(134px, 13vw, 196px)); gap: 16px clamp(10px, 1.2vw, 20px); width: max-content; max-width: calc(100vw - 2 * clamp(36px, 10vw, 220px)); }
 .portal-button {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; align-items: center; justify-content: space-between; gap: 1em;
@@ -85,6 +91,24 @@ h1 {
   animation: metal-flow 8s linear infinite;
 }
 .portal-button::after { inset: 2px; border-radius: inherit; background: linear-gradient(#203751, #0b182a); z-index: -1; }
+.portal-voice-button {
+  grid-column: 1 / -1;
+  width: 100%; min-height: 62px; padding: 8px 23px;
+  border-radius: 12px 30px 12px 30px;
+  background: transparent; box-shadow: none;
+  color: #f4f3f0;
+}
+.portal-voice-button span[lang] { font: 600 clamp(29px, 2.7vw, 38px)/1.1 "Caveat", cursive; letter-spacing: -.02em; }
+.portal-voice-button::before {
+  inset: 0; padding: 2px; border-radius: inherit; animation: none;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.portal-voice-button::after { display: none; }
+.portal-voice-button:hover { box-shadow: none; }
+.portal-voice-button .ripple { display: none; }
 @keyframes metal-flow { to { transform: rotate(1turn); } }
 .portal-button:hover { transform: translateY(-2px); box-shadow: 0 8px 16px #25232130; }
 .portal-button:active { transform: translateY(1px) scale(.98); }
@@ -98,8 +122,9 @@ h1 {
   .portal-photo::after { background: linear-gradient(0deg, #05111ef5 5%, #071e3bbf 31%, transparent 70%); }
   h1 { margin: 0; font-size: clamp(50px, 13vw, 90px); }
   .atlas { display: inline; }
-  .portal-actions { gap: 8px; width: 100%; max-width: none; }
+  .portal-actions { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 8px; width: 100%; max-width: none; }
   .portal-button { flex: 1; width: auto; min-width: 0; padding-inline: 14px; gap: 8px; }
+  .portal-voice-button { min-height: 60px; padding-inline: 22px; }
 }
 @media (max-width: 390px) {
   .portal-button { padding-inline: 11px; font-size: 13px; gap: 5px; }

@@ -1,0 +1,14 @@
+{
+  "name": "court-atlas",
+  "private": true,
+  "scripts": {
+    "build:charts": "node project/src/charts/build.mjs",
+    "test:charts": "node --test tests/*.test.cjs"
+  },
+  "dependencies": {
+    "flint-chart": "1.2.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

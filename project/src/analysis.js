@@ -52,7 +52,9 @@
       $('brushToggle').disabled=current.chart.type!=='scatter';
       $('exportAnalysis').href='/api/sessions/'+current.id+'/export.csv';
       drawChart();
-      $('coverageNote').textContent=[current.chart.x,current.chart.y,...(current.chart.metrics||[])].includes('onoff')?'On-Off：在场与离场每百回合净胜分差，缺失不补零，跨队不直接平均。': '本地快照数据，预测值与实际赛果分开，缺失值不补零。';
+      $('coverageNote').textContent=metadata.dataset?.startsWith('forecast')
+        ?'数据来源：本地预测模型快照。'
+        :'数据来源：本地历史数据快照。';
       $('selectionNote').textContent=current.selection.length?'已选中 '+current.selection.length+' 条记录。':current.highlight.record_ids.length?'已高亮 '+current.highlight.record_ids.length+' 条记录，可继续调整颜色、大小与亮度。':'可点击数据或使用语音继续调整。';
 
     } else {

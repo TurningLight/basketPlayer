@@ -7,6 +7,7 @@ import json
 import re
 from typing import TypedDict
 import httpx
+from pydantic import ValidationError
 from langgraph.graph import StateGraph, START, END
 from .config import settings
 from .semantics import Plan, Query, METRICS, query_players, resolve_entity
@@ -14,8 +15,13 @@ from .catalog import catalog,DATASETS,field_meta
 from .query_engine import query_metadata,matches,resolve_player_ids,resolve_team_ids
 from .database import connect
 from .sessions import get_session, save_session, revision_state, messages
+from .chart_skill import chart_skill_context
 
 class CloudError(Exception):
+    pass
+
+class PlanFormatError(CloudError):
+    """A malformed model tool response, eligible for one bounded repair."""
     pass
 
 _model_client = None
@@ -75,6 +81,7 @@ create 可指定完整query（dataset/season/seasons/all_seasons/stage/team_quer
 高亮用highlight+entity_query/entity_queries；条件强调用target_filters。代词指向当前高亮/框选；label与数值标签可labels设置。style：color,colors(十六进制色板),background,orientation,horizontal/vertical,symbol,font_size,line_width,labels,legend,grid,smooth,stack等。相对放大用size_factor=1.3（缩小0.8），相对更亮用opacity_delta=0.2（暗-0.2），绝不把相对要求当固定绝对数值。
 纯轴/图形修改保留query；clear恢复样式，undo撤销；含糊需求clarify。支持多种真实数据组合，不承诺数据库没有的年龄、伤病、抢断、盖帽等信息。用message简短说明，数据由后端执行校验。'''
 
+    prompt+='\n\n'+chart_skill_context(text,state)
     # Keep semantic context while excluding the unbounded undo stack and telemetry.
     model_state=deepcopy({key:state[key] for key in ('query','chart','selection','highlight','view_style','revision')})
     model_state['selection_count']=len(model_state['selection']);model_state['selection']=model_state['selection'][:60]
@@ -97,8 +104,11 @@ create 可指定完整query（dataset/season/seasons/all_seasons/stage/team_quer
         if len(calls)!=1 or calls[0]['function']['name']!='apply_analysis_plan':
             raise ValueError('unexpected tool')
         return Plan.model_validate_json(calls[0]['function']['arguments'])
+    except ValidationError as error:
+        details=json.dumps(error.errors(include_input=False,include_url=False),ensure_ascii=False)[:1800]
+        raise PlanFormatError('计划字段不符合工具schema：'+details) from error
     except (KeyError,IndexError,TypeError,ValueError) as error:
-        raise CloudError('模型未返回有效的结构化计划，请重试。') from error
+        raise PlanFormatError('请且仅调用一次apply_analysis_plan，并返回合法JSON参数；复合样式和对象修改放在同一个Plan。') from error
 
 
 def local_plan(text,state):
@@ -158,9 +168,15 @@ async def plan_node(flow):
     if settings.cloud:
         # An empty canvas needs a planner immediately; skip the redundant intent round trip.
         model=(settings.planner_model or settings.intent_model) if not state.get('chart') else settings.intent_model
-        plan=await model_plan(model,text,state,flow['profile'],flow.get('error'))
+        async def request_plan(model):
+            try:return await model_plan(model,text,state,flow['profile'],flow.get('error'))
+            except PlanFormatError as error:
+                try:return await model_plan(model,text,state,flow['profile'],str(error))
+                except PlanFormatError as repair_error:
+                    raise CloudError('模型连续两次返回无效操作参数，当前页面已保留，请重新说出调整要求。') from repair_error
+        plan=await request_plan(model)
         if plan.action=='create' and settings.planner_model and model!=settings.planner_model:
-            plan=await model_plan(settings.planner_model,text,state,flow['profile'],flow.get('error'))
+            plan=await request_plan(settings.planner_model)
             model=settings.planner_model
         mode='cloud';detail=f'{model} 生成结构化操作：{plan.action}'
     else:
@@ -172,11 +188,13 @@ def plotted_ids(state,rows):
     chart=state['chart']
     if chart is None:return set()
     charts=[chart]+[{**p,'type':p['chart_type']} for p in chart.get('panels',[])]
-    return {r['record_id'] for r in rows if any(c['type']=='table' or r.get(c['y']) is not None and (c['type'] not in ['scatter','heatmap'] or r.get(c['x']) is not None) for c in charts)}
+    return {r['record_id'] for r in rows if any(c['type']=='table' or r.get(c['y']) is not None and (c['type'] not in ['scatter','heatmap'] or r.get(c['x']) is not None) and (c['type']!='radar' or all(r.get(k) is not None for k in c.get('metrics',[]))) for c in charts)}
 
 
 def apply_view_style(state,plan):
     options=state.setdefault('presentation',{})
+    if plan.design is not None:
+        options.setdefault('design',{}).update(plan.design.model_dump(exclude_none=True))
     for key in ['colors','background','orientation','symbol','font_size','line_width','labels','legend','grid','smooth','stack']:
         value=getattr(plan,key)
         if value is not None:
@@ -261,6 +279,11 @@ def execute_plan(state,plan,mode):
             if chart_plan.chart_type!='table' and not any(r.get(chart_plan.y) is not None for r in panel_rows):
                 raise ValueError(f'当前范围的{chart_plan.y}全部缺失，不能绘制。BPM/OBPM/DBPM的原始数据在2011–2026常规赛有覆盖；请说明缺失或询问更换赛季，不要擅自更改用户指定年份。')
             if chart_plan.chart_type in ['pie','donut'] and any(r.get(chart_plan.y,0) is not None and r.get(chart_plan.y,0)<0 for r in panel_rows):raise ValueError('饼图/环图不能表示负数，请换柱状或散点图。')
+            if chart_plan.chart_type=='radar':
+                dimensions=list(dict.fromkeys(chart_plan.metrics or [chart_plan.y]))
+                if len(dimensions)<2:raise ValueError('雷达图至少需要两个不同指标；能力画像建议3–6维。')
+                if not any(all(isinstance(r.get(k),(int,float)) for k in dimensions) for r in panel_rows):
+                    raise ValueError('当前对象的雷达维度不完整，不能将缺失值补零。请查看明细或明确选择有数据的指标。')
             for field in [chart_plan.series_by,chart_plan.size_by]:
                 if field and field not in available:raise ValueError(f'查询结果不含字段{field}。')
         available=set(meta['fields'])
@@ -289,7 +312,7 @@ def execute_plan(state,plan,mode):
         if not set(ids)<=visible:raise ValueError('框选含有不属于当前图表的数据点，请重新选择。')
         result['selection']=list(dict.fromkeys(ids))
         return result,f'已框选 {len(result["selection"])} 条记录。',True
-    if plan.action=='highlight':
+    if plan.action=='highlight' or plan.action=='style' and (plan.entity_query or plan.entity_queries or plan.target_filters):
         names=plan.entity_queries or ([plan.entity_query] if plan.entity_query else [])
         for target_filter in plan.target_filters:
             if not any(target_filter.field in row for row in rows):raise ValueError('高亮条件包含不存在的字段：'+target_filter.field)
@@ -337,9 +360,28 @@ def normalize_relative(plan,text):
         plan.opacity_delta=-abs(plan.opacity_delta or .2);plan.opacity=None
     return plan
 
+def normalize_visual_target(plan,text,state):
+    """Resolve explicit named style targets if the model omitted the binding.
+
+    Names are resolved by the existing database entity tool, never a player list
+    or fuzzy substring styling. Unsupported names remain a model clarification.
+    """
+    if plan.action!='style' or plan.entity_query or plan.entity_queries:return plan
+    if not any(getattr(plan,k) is not None for k in ['color','size_scale','size_factor','opacity','opacity_delta','outline_width']):return plan
+    candidates=re.findall(r'(?:把|将|让)([^，,。；;]{1,45}?)(?:高亮|突出|标成|改成|设为|变成)',text)
+    if not candidates:return plan
+    rows=query_players(state['query'])
+    resolved=[]
+    for candidate in candidates:
+        try:
+            resolve_entity(candidate.strip(),rows);resolved.append(candidate.strip())
+        except ValueError:continue
+    if resolved:plan.entity_queries=list(dict.fromkeys(resolved))
+    return plan
+
 def execute_node(flow):
     try:
-        plan=normalize_relative(flow['plan'],flow['text'])
+        plan=normalize_relative(normalize_visual_target(flow['plan'],flow['text'],flow['session']),flow['text'])
         result,reply,changed=execute_plan(flow['session'],plan,flow['mode'])
         result['_changed']=changed
         return {'result':result,'reply':reply,'error':None,'trace':flow['trace']+[{'step':'execute','detail':reply}]}

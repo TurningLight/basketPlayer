@@ -1,6 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const sandbox={window:{},Intl,ResizeObserver:class{observe(){}},document:{},CourtAnalysisView:null};
-vm.createContext(sandbox);vm.runInContext(fs.readFileSync('project/src/analysis-view.js','utf8'),sandbox);sandbox.CourtAnalysisView=sandbox.window.CourtAnalysisView;
+const sandbox={window:{},Intl,structuredClone,ResizeObserver:class{observe(){}},document:{},CourtAnalysisView:null};
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync('project/src/vendor/flint-compiler.min.js','utf8'),sandbox);sandbox.window.CourtChartCompiler=sandbox.CourtChartCompiler;
+vm.runInContext(fs.readFileSync('project/src/analysis-view.js','utf8'),sandbox);sandbox.CourtAnalysisView=sandbox.window.CourtAnalysisView;
 function view(type='bar',extra={}) {
  const v=new sandbox.CourtAnalysisView({element:{},tableBody:null});
  v.state={query:{},chart:{type,x:'player_name',y:'points_per_game',...extra},selection:[],highlight:{record_ids:[],color:'#ff0000',size_scale:2,other_opacity:.25},view_style:{color:'#8bc9d1',size_scale:1,opacity:.7},presentation:{}};
@@ -29,4 +30,29 @@ test('all chart families produce options without executable generated source',()
 test('independent stored styles remain visible when another player is highlighted',()=>{
  const v=view();v.state.highlight.record_ids=['two'];v.state.record_styles={one:{color:'#ff0000',opacity:.9},two:{color:'#0000ff',opacity:1}};
  assert.equal(v.item(rows[0],0).color,'#ff0000');assert.equal(v.item(rows[1],0).color,'#0000ff');
+});
+test('radar uses tool-owned league percentiles and retains original tooltip values and IDs',()=>{
+ const v=view('radar',{metrics:['points_per_game','assists_per_game']});
+ v.metadata.radar={scale:'percentile',axes:{points_per_game:{min:0,max:40,median:15,median_percentile:50},assists_per_game:{min:0,max:15,median:3,median_percentile:50}},scores:{one:{points_per_game:92,assists_per_game:95},two:{points_per_game:85,assists_per_game:80}}};
+ v.state.presentation.design={show_reference:true,radar_shape:'circle'};
+ const o=v.option(v.state.chart,rows,false);
+ assert.equal(o._courtCompiler,'flint-chart@1.2.1');assert.equal(o.radar.shape,'circle');assert.equal(o.radar.indicator[0].max,100);
+ assert.deepEqual(Array.from(o.series[0].data[0].value),[92,95]);assert.equal(o.series[0].data[0].record_id,'one');
+ assert.match(o.tooltip.formatter({data:o.series[0].data[0]}),/32/);assert.equal(o.series[0].data[2].record_id,undefined);
+});
+test('raw radar reference scale does not change after highlight, missing dimensions are excluded',()=>{
+ const v=view('radar',{metrics:['points_per_game','assists_per_game']});
+ v.metadata.radar={scale:'reference',axes:{points_per_game:{min:0,max:50},assists_per_game:{min:0,max:20}}};
+ const a=v.option(v.state.chart,[rows[0],{...rows[1],assists_per_game:null}],false);
+ assert.equal(a.radar.indicator[0].max,50);assert.equal(a.series[0].data.length,1);
+ v.state.highlight.record_ids=['one'];v.state.record_styles={one:{color:'#ff0000',opacity:1,outline_width:5}};
+ const b=v.option(v.state.chart,[rows[0]],false);assert.equal(b.radar.indicator[0].max,50);assert.equal(b.series[0].data[0].lineStyle.width,5);
+ assert.equal(b.series[0].data[0].itemStyle.color,'#ff0000');assert.deepEqual(Array.from(b.series[0].data[0].value),[32,8]);
+});
+test('styling reuses semantic compilation and respects explicit palette, opacity, and accessible light backgrounds',()=>{
+ const v=view('scatter',{x:'assists_per_game'});v.state.presentation={design:{theme:'colorblind'},background:'#ffffff',colors:['#ff0000']};
+ const a=v.option(v.state.chart,rows,false),before=sandbox.CourtChartCompiler.cacheStats();
+ v.state.highlight.record_ids=['one'];const b=v.option(v.state.chart,rows,false),after=sandbox.CourtChartCompiler.cacheStats();
+ assert.equal(after.misses,before.misses);assert.ok(after.hits>before.hits);
+ assert.equal(a.series[0].data[0].itemStyle.color,'#ff0000');assert.equal(b.tooltip.textStyle.color,'#18222b');assert.equal(b.aria.enabled,true);
 });

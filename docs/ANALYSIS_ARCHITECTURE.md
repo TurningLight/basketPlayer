@@ -18,14 +18,22 @@ flowchart LR
     A[语音 / 文字] --> B[千问 ASR]
     B --> C[LangGraph inspect]
     C --> D[Plus 解释 / Max 可选规划]
+    S[本地绘图 skill / 雷达规范] --> D
     D --> E[Plan schema 校验]
     E --> F[只读查询与实体解析]
     F --> G[视图规格 / 局部修改]
-    G --> H[ECharts 渲染]
+    G --> K[Flint 本地语义编译 / 设计适配]
+    K --> H[ECharts 渲染]
     H --> I[渲染结果与选中记录ID]
     I --> C
     G --> J[SQLite 会话版本与数据清单]
 ```
+
+## 绘图 Skill 的部署与职责
+
+绘图 skill 随应用部署。后端 `chart_skill.py` 为现有 Plus / Max 的系统上下文注入 `skills/court-chart-author/SKILL.md`，雷达需求按需追加参考；`ChartDesign` 校验受控设计字段，`chart_design.py` 在工具层计算参照分布。前端用 `charts/flint-entry.js` 转成 Flint 语义输入并本地编译；稳定ID、数据绑定、主题、框选/撤销仍由应用负责。它没有增加一个单独的绘图模型或远程绘图服务。
+
+部署需保留完整 `project/`，尤其后端的技能Markdown/许可与前端 `vendor/flint-compiler.min.js`、`flint-LICENSE.txt`。普通运行无需Node构建；修改编译适配层时在仓库根目录执行 `npm ci && npm run build:charts`，随后运行 `npm run test:charts` 与现有Python测试。后端依赖可用 `requirements-lock.txt` 安装，百炼配置沿用 `.env.example`，skill无独立Key。完整首次部署步骤见 [README](../README.md#绘图-skill-部署教程) 和 [专业绘图接入](CHART_SKILL.md#首次部署与验收)。
 
 ## 为什么选择 SQLite
 

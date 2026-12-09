@@ -88,9 +88,11 @@
     mode(false);
     const rendered=view.render(current,result.rows,result.metrics,result.metadata);
     $('resultReply').textContent=lastReply;
-    const isOnOff=[current.chart.x,current.chart.y,...(current.chart.metrics||[])].includes('onoff');
-    const estimates=result.rows.filter(row=>row.onoff_source==='estimated').length,missing=result.rows.filter(row=>row.onoff==null).length;
-    $('resultCoverage').textContent=isOnOff?'On-Off：在场与离场每百回合净胜分差；估算 '+estimates+' 条，缺失 '+missing+' 条；不跨队平均。':(result.metadata?.dataset?.startsWith('forecast')?'预测值来自已保存模型快照，非实际赛果。': '数据来自本地历史快照；缺失值不补零。')+(current.query.grain==='player_total'?' 交易球员基础总量合并后重算场均/比率，高级影响力不跨队平均。':'');
+    // Detailed provenance, percentile and missing-value rules remain available
+    // in data metadata/tooltips; the generated chart stays clean and compact.
+    $('resultCoverage').textContent=result.metadata?.dataset?.startsWith('forecast')
+      ? '数据来源：本地预测模型快照。'
+      : '数据来源：本地历史数据快照。';
     // Rendering feedback is saved in the background and never delays the next recording.
     api('/api/sessions/'+current.id+'/feedback',{expected_revision:current.revision,chart_id:current.chart.id,rendered,error:null}).catch(()=>{});
     announce(lastReply||'页面已生成，可以继续说出调整要求。');

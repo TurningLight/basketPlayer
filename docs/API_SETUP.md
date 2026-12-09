@@ -11,6 +11,7 @@
 | 新视图复杂规划 | `qwen4-max` | 可选，效果优先；留空则 Plus 兼任 | 同一业务空间的文本模型 |
 | 数据库 | 本地 SQLite | 已包含，无外部 API | 自动导入仓库真实快照 |
 | 图表 | 本地 Apache ECharts 6.0.0 | 已包含，无 Key | `project/src/vendor/echarts.min.js`，附 Apache 许可 |
+| 专业绘图 skill / 编译 | Microsoft Flint 1.2.1 + 本地篮球绘图规范 | 已包含，无新 Key / MCP 服务 | 现有千问按需加载；[接入、设计字段与维护](CHART_SKILL.md) |
 | Agent 编排 | LangGraph 开源包 | 已包含，无 Key | 后端 Python 依赖；不需要 LangSmith 账号 |
 | Data Formulator | 架构参考 | 不需要其 API / 账号 | 本项目借鉴 Data Thread、数据语义与视图规格分离；未运行或复制其完整系统 |
 
@@ -85,6 +86,27 @@ PYTHONPATH=project/src .venv/bin/python -m backend
 撤销
 改成柱状图
 ```
+
+## 绘图 Skill 的部署
+
+采用 Microsoft Flint chart-author 的本项目适配版和 `flint-chart@1.2.1`。它与现有千问 ASR / Plus / Max 共用调用链，**不需要额外 API Key、业务空间、Flint 账号或 MCP 配置**。普通运行使用随仓库提交的编译产物；模型意图能力仍需要上文的百炼配置。
+
+首次部署时从仓库根目录安装并启动：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r project/src/backend/requirements-lock.txt
+test -f .env || cp .env.example .env
+chmod 600 .env
+# 编辑 .env，按第2节填入真实百炼配置；已有文件不要覆盖。
+PYTHONPATH=project/src .venv/bin/python -m backend
+```
+
+发布副本必须包含 `project/src/backend/skills/court-chart-author/` 全目录（含 `SKILL.md`、雷达参考和上游许可）、`chart_skill.py`、`chart_design.py`，以及 `project/src/vendor/` 的 Flint 编译产物与许可。不能只上传 HTML 或只复制 `SKILL.md` 就认为已接入；保留完整 `project/` 最简单。
+
+重新构建时安装 Node.js 22/24 LTS，在仓库根目录运行 `npm ci`、`npm run build:charts`、`npm run test:charts`。无需全局安装 skill 或使用 `npx flint-chart-mcp`。skill 文件由后端缓存，更新后需重启服务；前端脚本更新后刷新页面。
+
+验收：在文字分析页输入“为哈登绘制2025赛季五维雷达图，显示联盟百分位”，确认返回真实图表和“千问 Agent”；再要求圆形网格、取消填充或高亮。`/api/health` 只证明配置与服务状态，成功的文字分析才证明模型可调用。完整命令、参数示例和排障见 [专业绘图部署](CHART_SKILL.md#首次部署与验收)。
 
 ## 4. 已实现的云端调用协议
 

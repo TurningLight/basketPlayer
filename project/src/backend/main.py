@@ -13,6 +13,7 @@ from .inventory import refresh_inventory
 from .semantics import METRICS, Plan, Query, query_players
 from .catalog import catalog as semantic_catalog
 from .query_engine import query_metadata
+from .chart_design import attach_chart_design
 from .sessions import new_session,get_session,history,save_session,ConflictError
 from .agent import run_agent,execute_plan,CloudError,open_model_client,close_model_client
 from .asr import relay_asr
@@ -59,13 +60,19 @@ class Feedback(BaseModel):
 def envelope(state):
     rows=query_players(state['query'])
     metrics,metadata=query_metadata(state['query'],rows)
+    presentation=state.get('presentation',{})
+    attach_chart_design(metadata,state.get('chart'),state['query'],rows,presentation)
     metadata['panels']=[]
     for panel in (state.get('chart') or {}).get('panels',[]):
         if panel.get('query'):
             panel_rows=query_players(panel['query'])
             panel_metrics,panel_meta=query_metadata(panel['query'],panel_rows)
+            attach_chart_design(panel_meta,panel,panel['query'],panel_rows,presentation)
             metadata['panels'].append({'rows':panel_rows,'metrics':panel_metrics,'metadata':panel_meta})
-        else:metadata['panels'].append(None)
+        else:
+            panel_meta={k:v for k,v in metadata.items() if k not in ['panels','radar','chart_notes']}
+            attach_chart_design(panel_meta,panel,state['query'],rows,presentation)
+            metadata['panels'].append({'rows':rows,'metrics':metrics,'metadata':panel_meta})
     return {'state':state,'rows':rows,'metrics':metrics,'metadata':metadata,'history':history(state['id'])}
 
 
