@@ -2,17 +2,17 @@
 name: "Court Atlas"
 description: "A dark NBA analysis workspace with a scoped champion portal, four linked team-analysis pages, and league fixtures."
 colors:
-  accent: "#8bc9d1"
-  ground: "#0a0c0e"
-  sheet: "#111416"
-  surface: "#15181b"
-  raised: "#1c2025"
-  active: "#252b32"
-  text: "#edf0f2"
-  muted: "#acb4bd"
-  border: "#2a3036"
-  rule: "#252a30"
-  control: "#46515c"
+  accent: "#c3d0da"
+  ground: "#17181a"
+  sheet: "rgba(41,43,46,.58)"
+  surface: "rgba(69,72,77,.32)"
+  raised: "rgba(111,115,121,.19)"
+  active: "rgba(156,161,168,.19)"
+  text: "#f1f2f3"
+  muted: "#bbc0c7"
+  border: "rgba(217,223,232,.16)"
+  rule: "rgba(217,223,232,.1)"
+  control: "#656b73"
   control-hover: "#76838e"
   selected-border: "#8299a7"
   forecast-field: "#1a2026"
@@ -230,14 +230,14 @@ components:
 
 **Creative North Star: "Season comparison sheet"**
 
-A near-black application frame holds a charcoal working sheet. Fine neutral borders, pale text, aligned numbers, compact labels, and locally served IBM Plex Sans establish the visual hierarchy. Team badges and brighter data lines carry most of the chromatic variation; controls remain neutral. The user explicitly selected the dark theme.
+A smoke-grey application background holds translucent grey working surfaces. The user requested layered grey glass for every page except the homepage on 2026-12-11; this replaces the previous flat dark surface rule. Fine neutral borders, pale text, aligned numbers, compact labels, and locally served IBM Plex Sans establish the visual hierarchy. Team badges and brighter data lines carry most of the chromatic variation; controls remain neutral. The user explicitly selected the dark theme.
 
-The season comparison sheet remains a descriptive name for the analytical system. Four linked documents sit behind “我的主队”; the separate “赛事总览” destination uses the same dark working-sheet language. The champion portal presents the real Oklahoma City Thunder team lifting the trophy at the 2025 NBA championship ceremony, with two transparent entrances. The user requires authentic event photography and rejected both the earlier single-player composition and generated team imagery. Warm ink, gold interface detail, glass, and subtle camera motion remain scoped to the portal.
+The season comparison sheet remains a descriptive name for the analytical system. Four linked documents sit behind “我的主队”; the separate “赛事总览” destination uses the same dark working-sheet language. The champion portal presents the real Oklahoma City Thunder team lifting the trophy at the 2025 NBA championship ceremony, with two transparent entrances. The user requires authentic event photography and rejected both the earlier single-player composition and generated team imagery. Warm ink, gold interface detail, authentic photography and subtle camera motion remain scoped to the portal. Other pages use a separate neutral grey glass material.
 
 This record captures implementation and review evidence; user visual acceptance remains unconfirmed. Earlier analysis, low-resolution curved-photo captures, interaction checks, and ship verdicts are historical and do not cover the current high-resolution depth revision. The current source-and-asset review found no material issue within its limited provenance, dimensions, hashes, generated-page consistency, shader, and loading scope. No current browser capture has been reviewed: browser authorization is pending, so composition, cropping, occlusion, stretching, runtime performance, and interaction remain unverified for this revision. This is not a current interface ship verdict or a global application review.
 
 **Key Characteristics:**
-- Near-black frame, charcoal sheet, flat bordered panels.
+- Smoke-grey backdrop, translucent grey sheet, pale edges and raised glass panels.
 - Compact labels and tabular figures for repeated comparison.
 - Stable, brightened team colours and badges, with one favourite emphasized.
 - Solid actual results and dashed probability forecasts.
@@ -250,7 +250,7 @@ Source of truth: `project/src/site.css` for analysis/events styling, `project/sr
 
 ### Primary
 
-**Pale teal** (`accent`) marks the wordmark symbol, text actions, native checkbox accent, links, caret, and keyboard focus. It is an interaction accent rather than a large coloured page field.
+**Pale silver** (`accent`) marks the wordmark symbol, text actions, native checkbox accent, links, caret, and keyboard focus. It is an interaction accent rather than a large coloured page field.
 
 ### Neutral
 
@@ -262,7 +262,7 @@ The `portal-` tokens are a surface-scoped extension. Midnight blue-black ground,
 
 The current mechanical report `other/M4-portal/hd-depth-detector.json` records one font-stack normalized-string warning and two selection-colour advisories from one run. The implementation retains the documented IBM Plex Sans / Chinese fallback stack; it does not introduce a new font family. The selection colours are documented as rendering details in the sidecar. No detector rerun or zero-finding result is claimed. `real-detector.json` and `detector.json` are historical.
 
-**The Surface Scope Rule.** Keep portal glass, trophy-gold interface accents, photographic atmosphere, and subtle camera motion inside the portal. Analysis and league-fixtures controls retain neutral borders, pale teal focus, and flat dark panels.
+**The Surface Scope Rule.** The homepage keeps its existing photographic design. All other documents load `project/src/glass.css` after their base styles: smoke-grey background, translucent layers, pale silver focus and fine neutral edges. Team data colours and win/loss semantics stay intact. Portal trophy-gold accents remain local to the homepage.
 
 ### Data colours
 
@@ -342,7 +342,7 @@ League fixtures use a two-column card grid with an (18px) gap, becoming one colu
 
 ## Elevation & Depth
 
-The dashboard is flat at rest. Dark panel and sheet tones, charcoal inset areas, fine borders, and rules provide separation. There are no resting card shadows. A charcoal chart tooltip uses `0 3px 12px #0002`; the native settings dialog uses `0 20px 70px #00000055`, with a `#000000a6` backdrop. These exceptions distinguish transient overlays from the analytical surface.
+The dashboard uses translucent grey layers at rest. The sheet uses 20px backdrop blur and panels use 16px blur with reduced saturation; pale edges and lighter inset surfaces provide separation. This material is explicitly requested by the user. Unsupported backdrop filtering falls back to opaque grey. There are no resting card shadows. A charcoal chart tooltip uses `0 3px 12px #0002`; the native settings dialog uses `0 20px 70px #00000055`, with a `#000000a6` backdrop. These exceptions distinguish transient overlays from the analytical surface.
 
 The portal uses the authentic Thunder team trophy celebration at Paycom Center on June 22, 2025, photographed by Kyle Terada / Imagn Images and published in the June 23 Thunder Wire / Yahoo Sports gallery. Its (8640 × 5760) original is downsampled to a desktop (4096 × 2731) JPEG, approximately (4.1MB), and a mobile (1920 × 1280) JPEG, approximately (838KB). The old (720 × 480) photograph and arbitrary curved mesh have been replaced. No generative enlargement, added people, face edits, inpainting, invented stadium, or added confetti is used.
 
@@ -362,7 +362,7 @@ Portal entrance links reuse the existing compact (3px) radius and thin (1px) edg
 
 ### Buttons and fields
 
-The default button is transparent with a neutral edge, compact padding, and a charcoal hover fill. Icon buttons are (36px) square, increasing to (40px) on mobile. Text actions use pale teal, gain an underline on hover, and keep a (24px) minimum height. Search, date, and select fields use dark panel fill, neutral edges, and a (34px) minimum height; team search is (40px) tall. The shared season selector has transparent fill and border. Keyboard focus uses a (2px) teal outline with a (3px) offset. Disabled buttons reduce opacity to (.5).
+The default button is transparent with a neutral edge, compact padding, and a charcoal hover fill. Icon buttons are (36px) square, increasing to (40px) on mobile. Text actions use pale silver, gain an underline on hover, and keep a (24px) minimum height. Search, date, and select fields use dark panel fill, neutral edges, and a (34px) minimum height; team search is (40px) tall. The shared season selector has transparent fill and border. Keyboard focus uses a (2px) silver outline with a (3px) offset. Disabled buttons reduce opacity to (.5).
 
 State transitions are brief: control background/border changes take (.16s), series opacity/width changes take (.12s). Reduced-motion preferences disable transitions and smooth scrolling. The analytical pages do not rely on an entrance animation.
 
@@ -380,11 +380,11 @@ Two transparent text-and-arrow links give equal access to the two destinations. 
 
 ### League fixture card and filters
 
-The independent schedule page provides archived-date selection, previous/next day, season, stage, team, and completed/scheduled filters. Each flat bordered card combines a game-status header, two linked team identities, a central score or scheduled time, and a ruled venue line. Team links enter that team's analysis; the external game link opens the archived NBA game. The page identifies archive match dates and Beijing opening times. Empty and failed-data states use the existing dark working-sheet vocabulary.
+The independent schedule page provides archived-date selection, previous/next day, season, stage, team, and completed/scheduled filters. Each grey glass card combines a game-status header, two linked team identities, a central score or scheduled time, and a ruled venue line. Team links enter that team's analysis; the external game link opens the archived NBA game. The page identifies archive match dates and Beijing opening times. Empty and failed-data states use the existing dark working-sheet vocabulary.
 
 ### Panels and disclosure
 
-Bordered panels share dark panel fill and rounded corners. Headings pair title/context at left with compact controls at right. Methodology and schedule/history use native disclosures with top rules. Loading, empty, and retry states use restrained charcoal inset areas and explanatory text. Each document shows only its own analysis content beneath the common favourite summary.
+Bordered panels share translucent grey fill and rounded corners. Headings pair title/context at left with compact controls at right. Methodology and schedule/history use native disclosures with top rules. Loading, empty, and retry states use restrained charcoal inset areas and explanatory text. Each document shows only its own analysis content beneath the common favourite summary.
 
 ### Favourite settings
 
@@ -402,12 +402,12 @@ The roster uses fixed numeric alignment, fine horizontal rules, and a player lin
 
 The player document includes a player selector, portrait header, metrics, influence and career records, and a context-preserving return link to the roster. Only this document loads the shot-animation script and its shot viewer. When a selected player is invalid for the current team/season/stage, the first player with an appearance is selected; a roster with no appearances produces an explicit empty state.
 
-The forecast document combines expected wins/losses, an 80% win interval, explanatory probability text, one compact row per scheduled game, the chart, and method validation. The chart initially shows only the favourite. Rows pair date, opponent badge/name, venue, percentage, and a short favourite-coloured probability bar. A neutral outlined tag labels probability prediction. Scheduled-game rows link to their NBA game page. No additional decorative card layer is used around each opponent.
+The forecast document combines expected wins/losses, an 80% win interval, explanatory probability text, one compact row per scheduled game, the chart, and a horizontal matchup court. The user removed method validation and the expectation disclaimer from the page. The chart initially shows only the favourite. Rows pair date, opponent badge/name, venue, percentage, and a short favourite-coloured probability bar. A neutral outlined tag labels probability prediction. Scheduled-game buttons select the matchup panel below the chart without navigating. Its separate details link opens the NBA game page. No additional decorative card layer is used around each opponent.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the near-black application frame, charcoal working sheet, and fine neutral panel borders.
+- **Do** keep neutral grey glass layers and fine pale borders on all non-homepage documents.
 - **Do** preserve stable brightened team colours and badge associations when the favourite changes.
 - **Do** identify forecasts by dash pattern, boundary, probability language, and an interval key.
 - **Do** retain snapshot dates in the method details and align numerical columns. The user removed the homepage promotional title, description, and freshness strip.
@@ -420,7 +420,21 @@ The forecast document combines expected wins/losses, an 80% win interval, explan
 - **Don't** present a forecast as a completed result or remove its actual/forecast boundary.
 - **Don't** rely on colour alone for favourite selection or forecast meaning.
 - **Don't** add dashboard shadows, entrance choreography, or a decorative map to the analytical surfaces; the separately scoped champion portal is the explicit motion exception.
-- **Don't** spread portal glass or trophy-gold interface accents into analysis or fixtures.
+- **Don't** spread trophy-gold homepage accents into analysis or fixtures; their grey glass material is shared independently.
 - **Don't** replace page navigation with section anchors or restore inline roster profile expansion.
 - **Don't** replace the authentic event photograph with generated players, a synthetic stadium, or added confetti; describe the depth as an estimated 2.5D visible surface, never as true 360-degree capture, measured multi-view reconstruction, a complete character model, character animation, or video playback.
 - **Don't** interpret historical captures, interaction checks, or ship verdicts as evidence for the current high-resolution depth revision; the current source-and-asset review does not establish rendered quality, runtime behaviour, user visual acceptance, or a global application review.
+
+
+## 2026-12-11 alignment and playback update
+
+Forecast columns stretch to the same bottom edge. The horizontal court shows the five players with most minutes per appearance from the selected team/season/stage roster, excluding zero appearances. It represents major rotation players, never confirmed starters or positions. Badges show actual points per game. Selecting a scheduled opponent updates only this court; historical seasons show a clear empty state.
+
+The player selector is followed immediately by a “投篮回放” button. Shot bundles load only on activation, inside a native dialog capped at 860px and 88svh, preserving the surrounding page. Closing, Escape and changing context invalidate pending results and release animation. Error states offer retry; missing records show an empty state. The shot animation retains its existing data colours.
+
+The neutral glass layer also covers dynamic analysis and voice result panels; the voice court is desaturated and its particles and microphone are silver-grey. No voice service or model request is triggered by this visual update.
+
+
+### Voice brightness refinement · 2026-12-11
+
+The voice page has a locally scoped brighter silver-grey atmosphere (`.voice-page`): #7a818b / #5b646f / #3d444e background, court brightness 1.5 at .24 opacity, #f1f4f8 particles and microphone. Its result glass uses rgba(54,61,70,.82) to retain contrast with existing chart labels; notices, table headers and loading surfaces follow #414852 and rgba(56,64,75,.94). Other pages retain the shared smoke-grey palette. Recording remains an inverted microphone state.

@@ -1,0 +1,104 @@
+/* Shared smoke-grey glass surfaces; the portal deliberately does not load this file. */
+:root {
+  color-scheme: dark;
+  --ground:#17181a; --sheet:rgba(41,43,46,.58); --surface:rgba(69,72,77,.32);
+  --raised:rgba(111,115,121,.19); --active:rgba(156,161,168,.19);
+  --text:#f1f2f3; --ink:#f1f2f3; --muted:#bbc0c7;
+  --border:rgba(217,223,232,.16); --rule:rgba(217,223,232,.1); --control:#656b73;
+  --accent:#c3d0da; --line:rgba(217,223,232,.16); --panel:rgba(58,61,66,.58);
+  --edge:#858c96; --forecast-field:rgba(168,175,185,.075);
+  --glass:linear-gradient(145deg,rgba(225,230,237,.07),rgba(91,96,104,.025) 60%),rgba(62,65,71,.44);
+}
+body { background:radial-gradient(ellipse at 12% 0%,#4a4d53 0,transparent 48%),radial-gradient(ellipse at 100% 75%,#33363c 0,transparent 55%),#17181a; background-attachment:fixed; }
+.workspace { background:var(--sheet); border-color:var(--border); backdrop-filter:blur(20px) saturate(.5); -webkit-backdrop-filter:blur(20px) saturate(.5); }
+.app-header { background:rgba(41,43,47,.32); }
+:is(.chart-panel,.standings-panel,.roster-panel,.forecast-panel,.event-card,.pd-side,.pd-card,.analysis-view,.analysis-dialog,.matchup-panel) {
+  background:var(--glass); border:1px solid var(--border); backdrop-filter:blur(16px) saturate(.55); -webkit-backdrop-filter:blur(16px) saturate(.55);
+}
+:is(.pd-kpi,.game-detail,.summary-stat,.analysis-message.user) { background:var(--raised); border-color:var(--border); }
+.summary-stat { background:transparent; }
+.pd-photo { background:linear-gradient(160deg,rgba(183,190,201,.15),rgba(49,51,55,.28)); }
+select,input:not([type='checkbox']),textarea { background:rgba(30,32,36,.62); border-color:var(--control); }
+select option { background:#2d3035; color:var(--text); }
+:is(.roster thead,th,.analysis-table-wrap th,.voice-table-wrap th) { background:#33363c; }
+:is(.standing-row.selected,.current-season,.selected-player) { background:var(--active); }
+dialog { background:linear-gradient(150deg,rgba(112,117,126,.16),transparent 55%),#2e3137; border:1px solid rgba(224,229,237,.23); color:var(--text); }
+dialog::backdrop { background:rgba(13,15,19,.42); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+.prediction-layout { align-items:stretch; }
+body[data-page='forecast'] .forecast-panel { position:static; margin-bottom:0; }
+.prediction-analysis { display:flex; flex-direction:column; gap:20px; }
+.forecast-game { width:100%; border:0; border-radius:8px; text-align:left; border-bottom:1px solid var(--rule); padding-inline:10px; color:var(--text); }
+.forecast-game:hover { background:rgba(205,213,224,.09); }
+.forecast-game[aria-pressed='true'] { background:rgba(204,213,226,.15); outline:1px solid rgba(217,223,232,.24); outline-offset:-1px; }
+.forecast-game[aria-pressed='true'] .forecast-opponent>span { color:var(--text); }
+.forecast-game:focus-visible { outline:2px solid var(--accent); }
+.forecast-summary { margin-bottom:12px; }
+.matchup-panel { border-radius:12px; padding:18px 20px 12px; min-width:0; display:flex; flex-direction:column; flex:1; }
+.matchup-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:12px; }
+.matchup-heading h2 { font-size:16px; }
+.matchup-board { flex:1; display:flex; flex-direction:column; min-width:0; }
+.matchup-court { position:relative; isolation:isolate; flex:1; min-height:285px; display:grid; grid-template-columns:1fr 1fr; border:1px solid rgba(226,231,237,.14); border-radius:10px; background:linear-gradient(160deg,rgba(190,198,209,.1),rgba(46,49,54,.24)); overflow:hidden; }
+.matchup-court-lines { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:rgba(232,238,245,.13); stroke-width:1.2; pointer-events:none; }
+.matchup-half { position:relative; min-width:0; display:flex; flex-direction:column; }
+.matchup-team { display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 5px 0; font-size:12px; font-weight:500; z-index:1; }
+.matchup-team .team-logo { width:26px; height:26px; }
+.matchup-rotation { position:relative; flex:1; min-height:235px; }
+.matchup-player { position:absolute; left:var(--px); top:var(--py); transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; width:90px; color:var(--text); text-decoration:none; z-index:1; }
+.matchup-away .matchup-player { left:calc(100% - var(--px)); }
+.matchup-portrait { position:relative; width:50px; height:50px; background:#4b5058; border:1px solid var(--squad-color); border-radius:50%; }
+.matchup-portrait>span { position:absolute; inset:0; display:grid; place-items:center; font-size:12px; }
+.matchup-portrait img { position:relative; width:100%; height:100%; object-fit:cover; object-position:center 20%; border-radius:50%; background:#4b5058; }
+.matchup-rating { position:absolute; top:-5px; right:-15px; padding:1px 5px; font-size:11px; font-weight:500; border-radius:4px; color:#12171c; background:var(--squad-color); }
+.matchup-player-name { margin-top:4px; max-width:90px; padding:2px 5px; border-radius:4px; background:rgba(25,27,31,.78); font-size:10px; line-height:1.25; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.matchup-player:hover .matchup-portrait { border-color:var(--text); }
+.matchup-caption { font-size:10px; color:var(--muted); margin:8px 0 0; }
+.shot-open { display:inline-flex; align-items:center; gap:7px; min-height:34px; font-size:12px; background:var(--raised); }
+.shot-open:disabled { cursor:default; }
+.player-filters { gap:14px; }
+.shot-dialog { width:min(860px,calc(100vw - 64px)); max-width:860px; max-height:88svh; padding:18px; border-radius:16px; overflow:auto; }
+.shot-dialog-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:12px; }
+.shot-dialog-heading h2 { font-size:17px; }
+.shot-dialog .shot-stage { margin:0; border-radius:10px; overflow:hidden; }
+.shot-dialog canvas { width:100%; height:auto; max-height:56svh; object-fit:contain; display:block; }
+.shot-dialog .shot-heading { padding:10px 14px; }
+.shot-dialog .caption { margin:10px 0 0; font-size:11px; }
+.shot-loading { min-height:260px; display:grid; place-items:center; color:var(--muted); }
+.voice-page {
+  --ground:#414852; --ink:#f6f8fb; --text:#f6f8fb; --muted:#d0d6de;
+  --accent:#e5ebf2; --edge:#aab5c2; --line:rgba(228,235,244,.2);
+  --border:rgba(228,235,244,.26);
+  --glass:linear-gradient(145deg,rgba(225,230,237,.1),rgba(91,96,104,.025) 60%),rgba(54,61,70,.82);
+  background:radial-gradient(ellipse at 28% 18%,#7a818b 0,transparent 60%),radial-gradient(ellipse at 95% 80%,#5b646f 0,transparent 65%),#3d444e;
+}
+.voice-main { --particle-color:#f1f4f8; }
+/* Voice keeps its court/particle scene; controls and analysis surfaces share the glass. */
+body.voice-page::before { filter:grayscale(1) brightness(1.5); opacity:.24; }
+.voice-result { background:var(--glass); border-color:var(--border); backdrop-filter:blur(22px) saturate(.45); -webkit-backdrop-filter:blur(22px) saturate(.45); }
+.mic-button { background:#f1f4f8; color:#24262b; border-color:#d0d6de; }
+.scene-fallback { color:#f1f4f8; }
+.result-loading { background:rgba(56,64,75,.94); color:var(--text); backdrop-filter:blur(8px); }
+.voice-result.has-view .result-loading { background:rgba(56,64,75,.82); }
+.result-icon:hover:enabled,a.result-icon:hover { background:var(--raised); color:var(--text); }
+.result-icon[aria-pressed='true'] { background:var(--active); border-color:var(--control); color:var(--text); }
+.voice-notice { background:#414852; }
+.voice-page .voice-table-wrap th { background:#414852; }
+.voice-table-wrap th,.voice-table-wrap td { border-bottom-color:var(--line); }
+.voice-table-wrap tr.selected { background:var(--active); }
+@supports not (backdrop-filter:blur(1px)) { .workspace,.voice-result { background:#303238; } }
+@supports not (backdrop-filter:blur(1px)) { .voice-page .voice-result { background:#3d444e; } }
+@media(max-width:1000px) {
+  .matchup-court { min-height:320px; }
+  .matchup-rotation { min-height:270px; }
+}
+@media(max-width:650px) {
+  .matchup-panel { padding:14px 10px 10px; }
+  .matchup-team { font-size:10px; gap:4px; }
+  .matchup-team .team-logo { width:20px; height:20px; }
+  .matchup-player { width:66px; }
+  .matchup-portrait { width:36px; height:36px; }
+  .matchup-player-name { font-size:9px; max-width:66px; }
+  .matchup-rating { font-size:9px; right:-9px; }
+  .matchup-heading { flex-wrap:wrap; gap:6px; }
+  .shot-dialog { width:calc(100vw - 24px); padding:12px; max-height:90svh; }
+  .shot-controls { flex-wrap:wrap; }
+}

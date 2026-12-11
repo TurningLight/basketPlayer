@@ -2,7 +2,7 @@
 
 > 本文件由程序自动生成。数据导入、刷新、会话创建和图表状态写入成功后同步更新；不要手改统计值。
 
-更新时间：2026-12-09T11:33:48+08:00（北京时间）
+更新时间：2026-12-11T16:23:37+08:00（北京时间）
 
 ## 存储与口径
 
@@ -37,9 +37,9 @@
 | nba.sqlite3 | model_evaluations | 6 |
 | nba.sqlite3 | team_history | 510 |
 | nba.sqlite3 | shot_batches 内逐次投篮总数 | 3,579,650 |
-| analysis.sqlite3 | sessions | 29 |
-| analysis.sqlite3 | revisions | 115 |
-| analysis.sqlite3 | messages | 158 |
+| analysis.sqlite3 | sessions | 32 |
+| analysis.sqlite3 | revisions | 134 |
+| analysis.sqlite3 | messages | 190 |
 
 赛程日期范围：2010-10-26 至 2027-04-11；已结束比赛截至 2026-12-04。
 

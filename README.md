@@ -62,11 +62,13 @@ PYTHONPATH=project/src .venv/bin/python -m unittest discover -s project/src/back
 | 入口 | `project/index.html` | 冠军主题场景、我的主队 / 语音助手 / 赛事总览三个入口 |
 | 语音助手 | `project/voice.html` | 动态粒子与麦克风；配置 ASR 后录音并进入动态分析 |
 | 动态分析 | `project/analysis.html` | 数据库查询、按需图表、连续追问、高亮、框选、版本恢复 |
-| 我的主队：战绩走势 | `project/my-team.html` | 原有30队积分折线、球队图例、赛程与历史战绩 |
+| 我的主队：战绩走势 | `project/my-team.html` | 默认仅主队实际积分走势，可切换30队；球队图例、赛程与历史战绩 |
 | 我的主队：主队球员 | `project/players.html` | 原有主队名单、赛段切换、赛季统计及球员详情链接 |
 | 我的主队：球员数据 | `project/player.html` | 原有基础指标、On-Off、BPM、生涯记录与投篮回放 |
-| 我的主队：战绩预测 | `project/forecast.html` | 原有十场胜率、预期战绩、区间与模型验证 |
+| 我的主队：战绩预测 | `project/forecast.html` | 十场胜率、预期战绩、预测区间与横向对阵阵容 |
 | 赛事总览 | `project/events.html` | 全联盟真实赛程、比分、待赛；按日期、球队、赛段和赛况筛选 |
+
+首页语音入口带篮球游戏式金属切片入场转场，随后衔接球场粒子场景；支持键盘进入、Esc在跳转前取消及系统减少动态效果。实现位于 `project/src/arena-transition.js` 和同名CSS，不新增构建依赖，也不会自动录音。
 
 赛事总览目前只保留每日赛程；原球队对比、球员散点和主场地图的统计及坐标已迁入后端表与语义视图，不再以固定功能显示在赛事页面。
 
@@ -74,7 +76,9 @@ PYTHONPATH=project/src .venv/bin/python -m unittest discover -s project/src/back
 
 统计界面继续使用暗黑深色主题。战绩积分每胜一场+1、每负一场−1，不是NBA官方排名；实线是赛果，虚线是概率期望。
 
-修改共用分析页面结构时编辑 `project/src/build-pages.py`；入口结构在 `project/src/portal.html`，执行 `python3 project/src/build-pages.py` 生成全部成品页面。入口样式、链接与3D场景分别在 `portal.css`、`portal-entry.js`、`portal-scene.js`。Three.js 0.187.0 已随项目保存，无需运行时外部CDN。素材与提示词见 [入口素材与动效说明](proof-material/M4-入口素材与动效说明.md)。
+修改共用分析页面结构时编辑 `project/src/build-pages.py`；入口结构在 `project/src/portal.html`，执行 `python3 project/src/build-pages.py` 生成全部成品页面。入口样式、链接与3D场景分别在 `portal.css`、`portal-entry.js`、`portal-scene.js`。Three.js 0.187.0 已随项目保存，无需运行时外部CDN。素材来源与处理元数据见 [入口素材目录](project/assets/portal/)，当前原型说明见 [M3](proof-material/M3-原型与数据核验.md)。
+
+非首页页面采用统一的层次灰色玻璃，语音助手使用更明亮的银灰背景与粒子。战绩预测页点击左侧比赛可切换横向对阵图；图中为按场均出场时间选取的主要轮换五人，并非实际首发，角标为场均得分。球员页在球员选择框后提供“投篮回放”按钮，点击后按需加载到页内适中弹窗，关闭即停止动画。
 
 ## 数据与预测
 
@@ -86,7 +90,7 @@ PYTHONPATH=project/src .venv/bin/python -m unittest discover -s project/src/back
 
 预测使用赛前 Elo、赛季和近十场胜率/净胜分、主客场及休息日。未来阶段冻结球队实力和近期状态，只更新赛程已知的主客场和休息日，不假造未来赛果。期望积分为 `当前积分 + Σ(2p − 1)`；80% 区间使用独立伯努利赛果的 Poisson-binomial 分布。未建模伤病、交易、轮休、赛果相关性和参数不确定性。
 
-具体证据见 [预测与核验说明](proof-material/M4-战绩分析改版与预测核验.md)、[模型评估原始结果](proof-material/M4-战绩预测与时间验证.json)。早期 M1–M4 材料保留当时版本的范围和核验记录。
+当前项目材料整理为 [M1 选题提案](proof-material/M1-Proposal.md)、[M2 任务清单与三套设计草图](proof-material/M2-任务清单与方案列表.md) 和 [M3 原型与数据核验](proof-material/M3-原型与数据核验.md)。预测训练与评估实现见 [训练脚本](project/src/train-forecast.py)，数据来源及缺口见 [来源指南](database/SOURCES.md)。
 
 ## 数据重建与检查
 
@@ -112,7 +116,7 @@ node project/src/check-onoff.cjs
 | `project/src/` | 交互、图表、动画、采集与训练脚本、核验脚本 |
 | `project/data/` | 赛季、球员、投篮及未来十场预测 |
 | `project/assets/` | NBA 队徽、页面字体及字体许可 |
-| `proof-material/` | 课程阶段材料、模型评估和改版核验记录 |
+| `proof-material/` | M1 提案、M2 任务与设计草图、M3 原型与数据核验 |
 
 NBA 数据来自 NBA Stats 公开归档、Basketball-Reference；字体 IBM Plex Sans、Caveat 遵循随附 OFL 许可。Actual EPM 保留发布方链接。
 

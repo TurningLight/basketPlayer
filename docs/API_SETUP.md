@@ -114,11 +114,11 @@ PYTHONPATH=project/src .venv/bin/python -m backend
 
 语音：浏览器 AudioWorklet 把单声道音频重采样为 16kHz、16-bit PCM，通过同源 `/api/asr` 发送到后端。后端连接千问，发送 `run-task`，浏览器取得麦克风后立即采集，连接未就绪时暂存开头音频；收到 `task-started` 后发送缓存和实时音频。每 40ms 合并一包以减少主线程消息，停止时显式刷新尾包，再发送 `finish-task`；等待 `task-finished` 后仅将句子最终文本提交 Agent。单次上限 90 秒，不保存音频。
 
-参考：[客户端事件](https://platform.qianwenai.com/docs/api-reference/speech-recognition/qwen-audio-asr-streaming/client-events)、[服务端事件](https://platform.qianwenai.com/docs/api-reference/speech-recognition/qwen-audio-asr-streaming/server-events)、[Function Calling](https://help.aliyun.com/zh/model-studio/qwen-function-calling)。实测详情见 [云 API 核验记录](../proof-material/M5-千问API接入实测.md)，计费以控制台账单为准。
+参考：[客户端事件](https://platform.qianwenai.com/docs/api-reference/speech-recognition/qwen-audio-asr-streaming/client-events)、[服务端事件](https://platform.qianwenai.com/docs/api-reference/speech-recognition/qwen-audio-asr-streaming/server-events)、[Function Calling](https://help.aliyun.com/zh/model-studio/qwen-function-calling)。当前原型与验证边界见 [M3](../proof-material/M3-原型与数据核验.md)，计费以控制台账单为准。
 
 相对调整使用 `size_factor`（乘以当前大小）和 `opacity_delta`（当前亮度增量），服务端在范围内限幅；绝对 `size_scale` / `opacity` 保留给明确数值指令。页面生成后会话保持不变，重试先检查是否已有新版本，避免重复执行已成功的请求。
 
-2026-12-08 浏览器合成中文音轨实测：首次生成 2.96 秒、高亮 2.98 秒（从录音停止到渲染，不含说话时间），ASR 收尾约 0.17–0.27 秒；相对样式修正后单次 Plus 执行约 2.64 秒。这是本机有限样本，网络和服务负载会影响耗时，详见 [语音工作区核验](../proof-material/M6-语音工作区核验.md)。
+2026-12-08 浏览器合成中文音轨实测：首次生成 2.96 秒、高亮 2.98 秒（从录音停止到渲染，不含说话时间），ASR 收尾约 0.17–0.27 秒；相对样式修正后单次 Plus 执行约 2.64 秒。这是本机有限样本，网络和服务负载会影响耗时，不构成当前环境的延迟保证；复测方法见 [M3 验证安排](../proof-material/M3-原型与数据核验.md#四核验依据与后续验证)。
 
 ## 5. 常见问题
 
@@ -188,4 +188,4 @@ PYTHONPATH=project/src .venv/bin/python -m backend
 
 聚合后派生字段公式仅允许字段名、数字和加减乘除。`bin_by`在聚合前分箱。单次逐次投篮/单图超过50000条时必须收窄或聚合；聚合会使用所有匹配原始样本，不会截取前若干条假装全部。
 
-所有数据仍为本地快照。2027的BPM缺失时会明确询问替代范围；不会擅改年份。完整实测、回归与当前边界见 [通用语义分析核验](../proof-material/M7-通用语义分析核验.md)。
+所有数据仍为本地快照。2027的BPM缺失时会明确询问替代范围；不会擅改年份。当前实现范围与验证安排见 [M3](../proof-material/M3-原型与数据核验.md)；查询与图形回归测试分别位于 `project/src/backend/tests/` 和 `tests/`。

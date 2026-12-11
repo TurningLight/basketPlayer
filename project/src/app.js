@@ -32,6 +32,7 @@ const bundles = new Map(), scriptQueues = new Map();
 let requestedYear=currentYear;
 let year=currentYear, season=null, selected='1610612747', standings=null;
 let chosenGame=null, selectedPerson=null, stopAnimation=null, revision=0, playerRevision=0;
+let matchupGame=null,shotContext=null,shotRequest=0;
 let chartGeometry=null, resizeFrame=0;
 try { const saved=localStorage.getItem('court-atlas-favorite'); if(Object.hasOwn(clubs,saved)) selected=saved; } catch {}
 if(Object.hasOwn(clubs,routeParams.get('team'))) selected=routeParams.get('team');
@@ -57,6 +58,9 @@ function loadBundle(name,key) {
   return bundles.get(name);
 }
 function clearProfile() {
+  shotContext=null;shotRequest++;
+  if($('shotDialog')?.open)$('shotDialog').close();
+  if($('openShots'))$('openShots').disabled=true;
   playerRevision++; stopAnimation?.(); stopAnimation=null; selectedPerson=null;
   if($('profile'))$('profile').hidden=true;
   $('player')?.replaceChildren();
@@ -127,7 +131,7 @@ function renderChart() {
   const host=$('chart');if(!standings||!host)return;
   const width=Math.max(280,host.clientWidth),height=width<550?300:(view==='standings'?420:310);
   const left=42,right=width<550?28:60,top=27,bottom=36;
-  const futureOn=$('showForecast').checked && !!forecastFor();
+  const futureOn=view==='forecast' && !!$('showForecast')?.checked && !!forecastFor();
   document.querySelectorAll('.forecast-swatch,.band-swatch').forEach(el=>el.parentElement.hidden=!futureOn);
   const visible=$('onlyFavorite').checked?[standings.teams[selected]]:Object.values(standings.teams);
   const minTime=Math.min(...visible.map(s=>s.points[0]?.time || dayTime(standings.start)));
@@ -140,7 +144,7 @@ function renderChart() {
   const yMin=Math.floor((rawMin-1)/step)*step,yMax=Math.ceil((rawMax+1)/step)*step;
   const x=t=>left+(t-minTime)/(maxTime-minTime)*(width-left-right), y=v=>top+(yMax-v)/(yMax-yMin)*(height-top-bottom);
   const d=points=>points.map((p,i)=>(i?'L':'M')+x(p.time).toFixed(2)+','+y(p.score).toFixed(2)).join(' ');
-  let markup='<svg viewBox="0 0 '+width+' '+height+'" width="'+width+'" height="'+height+'" role="group" aria-labelledby="plotTitle plotDescription"><title id="plotTitle">'+era(year)+' NBA 累计胜负积分走势</title><desc id="plotDescription">胜加一分，负减一分。实线为真实赛果，虚线为未来十场的预期积分。主队 '+esc(info(selected).name)+' 已加粗。可通过右侧球队榜或设置切换主队。</desc>';
+  let markup='<svg viewBox="0 0 '+width+' '+height+'" width="'+width+'" height="'+height+'" role="group" aria-labelledby="plotTitle plotDescription"><title id="plotTitle">'+era(year)+' NBA 累计胜负积分走势</title><desc id="plotDescription">胜加一分，负减一分。实线为真实赛果。'+(futureOn?'虚线为未来十场的预期积分。':'')+'主队 '+esc(info(selected).name)+' 已加粗。可通过右侧球队榜或设置切换主队。</desc>';
   if(futureOn)markup+='<rect x="'+x(cutoff)+'" y="'+top+'" width="'+(width-right-x(cutoff))+'" height="'+(height-top-bottom)+'" fill="var(--forecast-field)"/><text class="axis-label" x="'+Math.min(width-right-60,x(cutoff)+10)+'" y="16">战绩预测</text>';
   for(let tick=yMin;tick<=yMax;tick+=step)markup+='<line class="grid-line'+(tick===0?' zero-line':'')+'" x1="'+left+'" x2="'+(width-right)+'" y1="'+y(tick)+'" y2="'+y(tick)+'"/><text class="axis-label" x="'+(left-10)+'" y="'+(y(tick)+4)+'" text-anchor="end">'+signed(tick)+'</text>';
   markup+='<text class="axis-label" x="8" y="14">积分</text>';
@@ -198,20 +202,39 @@ function renderForecast() {
   const panel=$('forecastGames');if(!panel)return;
   const forecast=forecastFor();
   $('forecastMeta').textContent=info(selected).name+' · '+(predictions?.modelName || '胜率预测');
-  if(!forecast||!forecast.games.length){$('forecastSummary').innerHTML='<p class="empty-state">'+(year!==currentYear?'历史赛季仅回顾真实赛果，不预测已经结束的比赛。':'当前快照没有可预测的待赛赛程。')+'</p>';panel.replaceChildren();return;}
+  if(!forecast||!forecast.games.length){$('forecastSummary').innerHTML='<p class="empty-state">'+(year!==currentYear?'历史赛季仅回顾真实赛果，不预测已经结束的比赛。':'当前快照没有可预测的待赛赛程。')+'</p>';panel.replaceChildren();renderMatchup(null);return;}
   const n=forecast.games.length,wins=forecast.expectedWins;
-  $('forecastSummary').innerHTML='<div class="forecast-expectation"><div><span>预测窗口 · '+n+' 场</span><strong>'+wins.toFixed(1)+' <small>胜</small> '+(n-wins).toFixed(1)+' <small>负</small></strong></div><p>80% 预测范围<br><strong>'+forecast.winInterval[0]+'–'+forecast.winInterval[1]+' 胜</strong></p></div><p class="forecast-disclaimer">期望胜场为逐场胜率之和，不代表确定赛果。</p>';
-  panel.innerHTML='<div class="forecast-table-head"><span>日期 / 对手</span><span>主队胜率</span></div>'+forecast.games.map(g=>'<a class="forecast-game" href="https://www.nba.com/game/'+encodeURIComponent(g.id)+'" target="_blank" rel="noreferrer"><span class="forecast-opponent"><time datetime="'+g.date+'">'+shortDate(g.date)+'</time>'+teamLogo(g.opponent)+'<span>'+esc(info(g.opponent).name)+'<small>'+ (g.neutral?'中立':g.home?'主场':'客场')+'</small></span></span><span class="probability"><strong>'+(g.probability*100).toFixed(1)+'<small>%</small></strong><span class="probability-track"><i style="width:'+(g.probability*100)+'%;background:'+teamColor(selected)+'"></i></span></span></a>').join('');
-}
-function renderModel() {
-  if(!$('modelBody'))return;
-  const m=predictions;
-  if(!m){$('modelBody').innerHTML='<p class="empty-state">预测数据未载入。真实战绩和球员档案仍可浏览，请重新加载页面恢复预测。</p>';return;}
-  const comparison=m.comparison;
-  $('modelBody').innerHTML='<div class="model-intro"><div><h3>'+esc(m.modelName)+' · 以赛前状态预测单场胜率</h3><p>比较逻辑回归、梯度提升树和随机森林，用 '+era(m.validationSeason)+' 的概率对数损失选择模型；'+era(m.testSeason)+' 留作独立测试，未参与选型。</p><p>输入包括双方赛前 Elo、赛季胜率、近十场胜率与净胜分、赛季净胜分、主客场及休息日差。同日比赛统一先取特征再更新结果，避免把赛果提前用于预测。</p></div><div class="test-result"><span>'+era(m.testSeason)+' 独立测试 · '+number(m.test.games)+' 场</span><strong>'+(m.test.accuracy*100).toFixed(1)+'<small>% 准确率</small></strong><span>固定主场胜率基线 '+(m.testBaseline.accuracy*100).toFixed(1)+'%</span></div></div>'+
-    '<div class="scroll"><table><caption>'+era(m.validationSeason)+' 验证集 · '+number(comparison[0].games)+' 场</caption><thead><tr><th>候选模型</th><th class="num">Log loss ↓</th><th class="num">Brier ↓</th><th class="num">胜负准确率</th></tr></thead><tbody>'+comparison.map(r=>'<tr><td>'+esc(r.name)+(r.key===m.model?' · 已采用':'')+'</td><td class="num">'+r.logLoss.toFixed(3)+'</td><td class="num">'+r.brier.toFixed(3)+'</td><td class="num">'+(r.accuracy*100).toFixed(1)+'%</td></tr>').join('')+'</tbody></table></div><p>独立测试 Log loss 为 '+m.test.logLoss.toFixed(3)+'，固定主场胜率基线为 '+m.testBaseline.logLoss.toFixed(3)+'。最后使用截至 '+esc(m.asOf)+' 的 '+number(m.trainingGames)+' 场比赛重训，再预测各队接下来的已发布赛程。</p><p>'+esc(m.assumptions)+'</p><p>虚线积分 = 当前积分 + Σ(2 × 单场胜率 − 1)。横轴使用归档赛程日期，比赛详情时间为北京时间。</p><p class="subline">模型由 scikit-learn '+esc(m.sklearnVersion)+' 离线训练。<a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noreferrer">模型文档 ↗</a> · <a href="https://github.com/llimllib/nba_data/blob/main/docs/DATA_DICTIONARY.md" target="_blank" rel="noreferrer">赛果归档与字段 ↗</a></p>';
+  $('forecastSummary').innerHTML='<div class="forecast-expectation"><div><span>预测窗口 · '+n+' 场</span><strong>'+wins.toFixed(1)+' <small>胜</small> '+(n-wins).toFixed(1)+' <small>负</small></strong></div><p>80% 预测范围<br><strong>'+forecast.winInterval[0]+'–'+forecast.winInterval[1]+' 胜</strong></p></div>';
+  const active=forecast.games.find(g=>g.id===matchupGame)||forecast.games[0];matchupGame=active.id;
+  panel.innerHTML='<div class="forecast-table-head"><span>日期 / 对手</span><span>主队胜率</span></div>'+forecast.games.map(g=>'<button type="button" class="forecast-game" data-matchup="'+esc(g.id)+'" aria-pressed="'+(g.id===active.id)+'"><span class="forecast-opponent"><time datetime="'+g.date+'">'+shortDate(g.date)+'</time>'+teamLogo(g.opponent)+'<span>'+esc(info(g.opponent).name)+'<small>'+ (g.neutral?'中立':g.home?'主场':'客场')+'</small></span></span><span class="probability"><strong>'+(g.probability*100).toFixed(1)+'<small>%</small></strong><span class="probability-track"><i style="width:'+(g.probability*100)+'%;background:'+teamColor(selected)+'"></i></span></span></button>').join('');
+  renderMatchup(active);
 }
 
+function rotationFor(team) {
+  return (season?.roster?.[stage()]?.[team]||[]).filter(r=>r[2]>0)
+    .slice().sort((a,b)=>b[3]/b[2]-a[3]/a[2]||String(a[0]).localeCompare(String(b[0]))).slice(0,5);
+}
+function renderMatchup(game) {
+  const board=$('matchupBoard');if(!board)return;
+  const link=$('matchupGameLink');link.hidden=!game;
+  if(!game){$('matchupTitle').textContent='对阵阵容';$('matchupMeta').textContent='';board.innerHTML='<p class="empty-state">当前赛季没有可展示的预测对阵。</p>';return;}
+  link.href='https://www.nba.com/game/'+encodeURIComponent(game.id);
+  $('matchupTitle').textContent=teamShort(selected)+' vs '+teamShort(game.opponent);
+  $('matchupMeta').textContent=shortDate(game.date)+' · '+(game.neutral?'中立场地':game.home?'主场':'客场')+' · '+era(year)+' '+stageNames[stage()];
+  const positions=[[19,50],[45,23],[45,77],[77,30],[77,70]];
+  const half=(team,index)=>{
+    const rows=rotationFor(team),color=teamColor(team);
+    const players=rows.map((r,i)=>{
+      const [x,y]=positions[i],url=pageUrl('player.html',{team,player:r[0]});
+      return '<a class="matchup-player" href="'+esc(url)+'" style="--px:'+x+'%;--py:'+y+'%;--squad-color:'+color+'" title="'+esc(r[1])+' · 场均'+average(r[4],r[2])+'分 · '+average(r[3],r[2])+'分钟">'+
+        '<span class="matchup-portrait"><span>'+esc(r[1].split(' ').map(s=>s[0]).slice(0,2).join(''))+'</span><img loading="lazy" src="https://cdn.nba.com/headshots/nba/latest/260x190/'+esc(r[0])+'.png" alt="" onerror="this.remove()"><strong class="matchup-rating">'+average(r[4],r[2])+'</strong></span>'+
+        '<span class="matchup-player-name">'+esc(r[1])+'</span></a>';
+    }).join('');
+    return '<div class="matchup-half'+(index?' matchup-away':'')+'"><div class="matchup-team">'+teamLogo(team)+'<span>'+esc(info(team).name)+'</span></div>'+
+      '<div class="matchup-rotation">'+(rows.length?players:'<p class="empty-state">暂无球员记录</p>')+'</div></div>';
+  };
+  board.innerHTML='<div class="matchup-court"><svg class="matchup-court-lines" viewBox="0 0 1000 350" preserveAspectRatio="none" aria-hidden="true"><rect x="12" y="12" width="976" height="326" rx="4"/><path d="M500 12v326M12 95h175v160H12m976-160H813v160h175M40 155v40m920-40v40"/><circle cx="500" cy="175" r="45"/><path d="M187 130a45 45 0 0 1 0 90m626-90a45 45 0 0 0 0 90M12 35h65a150 140 0 0 1 0 280H12m976-280h-65a150 140 0 0 0 0 280h65"/></svg>'+half(selected,0)+half(game.opponent,1)+'</div><p class="matchup-caption">主要轮换按场均出场时间选取，非实际首发；角标为场均得分。</p>';
+}
 async function renderPastRecords() {
   const context = {selected, year};
   $('pastRecords').textContent='正在读取历史战绩…';
@@ -336,15 +359,18 @@ function playerRadar(player,league){
   const rings=[.33,.66,1].map(r=>'<polygon points="'+axes.map((_,i)=>at(i,r).map(n=>n.toFixed(1)).join(',')).join(' ')+'" class="pd-radar-ring"/>').join('');
   const spokes=axes.map(([key,label],i)=>{
     const [x,y]=at(i,1), [lx,ly]=at(i,1.2);
+    const value=Number.isFinite(player[key])?(player[key]*(key==='fg'||key==='tp'?100:1)).toFixed(1)+(key==='fg'||key==='tp'?'%':''):'—';
     return '<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" class="pd-radar-spoke"/>'+
-      '<text x="'+lx.toFixed(1)+'" y="'+(ly+4).toFixed(1)+'" class="pd-radar-label" text-anchor="middle">'+esc(label)+'</text>';
+      '<text x="'+lx.toFixed(1)+'" y="'+(ly-3).toFixed(1)+'" class="pd-radar-label" text-anchor="middle">'+esc(label)+
+      '<tspan x="'+lx.toFixed(1)+'" dy="16" class="pd-radar-value">'+value+'</tspan></text>';
   }).join('');
   return '<svg class="pd-radar" viewBox="0 0 300 268" role="img" aria-label="能力雷达：球员与联盟平均对比">'+rings+spokes+
     '<polygon points="'+poly(lr)+'" class="pd-radar-league"/>'+
     '<polygon points="'+poly(pr)+'" class="pd-radar-player"/>'+
     axes.map(([key,label],i)=>{
       const [x,y]=at(i,pr[i]);
-      return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" class="pd-radar-dot"><title>'+esc(label)+'</title></circle>';
+      const fmt=value=>Number.isFinite(value)?(value*(key==='fg'||key==='tp'?100:1)).toFixed(1)+(key==='fg'||key==='tp'?'%':''):'—';
+      return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" class="pd-radar-dot"><title>'+esc(label)+'：'+fmt(player[key])+'；联盟平均：'+fmt(league.avg[key])+'</title></circle>';
     }).join('')+'</svg>'+
     '<div class="pd-legend"><span class="pd-dot player"></span>本球员<span class="pd-dot league"></span>联盟平均</div>';
 }
@@ -395,21 +421,19 @@ function playerDashboard(d){
         '<div><dt>赛季</dt><dd>'+era(year)+'</dd></div>'+
         '<div><dt>赛段</dt><dd>'+stageNames[stage()]+'</dd></div>'+
       '</dl>'+
-      '<p class="pd-note"><span>数据口径</span>本地快照 · 赛后统计，非实时比分</p>'+
     '</aside>'+
     '<div class="pd-main">'+
       '<div class="pd-kpis">'+kpis.map(([label,value,sub,unit])=>
         '<article class="pd-kpi"><span>'+esc(label)+'</span><strong>'+
         (Number.isFinite(value)?(label==='On-Off'?signed(value.toFixed(1)):value.toFixed(1)):'—')+
         '</strong><small>'+esc(sub)+'</small><em>'+esc(unit)+'</em></article>').join('')+'</div>'+
-      '<div class="pd-grid2">'+
-        '<section class="pd-card"><header><h3>逐季场均得分</h3><span class="pd-tag">最近 8 个常规赛季</span></header>'+
+      '<div class="pd-overview">'+
+        '<section class="pd-card"><header><h3>场均得分</h3><span class="pd-tag">最近 8 个常规赛季</span></header>'+
           '<div id="seasonBars" class="pd-bars"><p class="pd-empty">正在载入生涯数据…</p></div></section>'+
         '<section class="pd-card"><header><h3>能力雷达</h3><span class="pd-tag">对比联盟平均</span></header>'+
           '<div class="pd-radarwrap">'+playerRadar({pts:perGame('pts'),reb:perGame('reb'),ast:perGame('ast'),fg:perGame('fg'),tp:perGame('tp')},league)+'</div></section>'+
+        '<section class="pd-card" id="career"><header><h3>生涯发展</h3><span class="pd-tag">联赛合计 · 2010–11 起</span></header><div id="history" class="scroll">正在载入生涯数据…</div></section>'+
       '</div>'+
-      '<section class="pd-card" id="shooting" hidden><header><h3>投篮热区</h3><span class="pd-tag">逐次出手回放</span></header><div id="shotVisual"></div></section>'+
-      '<section class="pd-card" id="career"><header><h3>生涯与逐季</h3><span class="pd-tag">联赛合计 · 2010–11 起</span></header><div id="history" class="scroll">正在载入生涯数据…</div></section>'+
     '</div>'+
     '<aside class="pd-rail">'+
       '<section class="pd-card"><header><h3>效率拆分</h3></header>'+
@@ -488,20 +512,9 @@ async function showPlayer(id) {
   try{localStorage.setItem('court-atlas-last-player',JSON.stringify(rememberedPlayer));}catch {}
   $('profile').hidden=false;
 
-  if (fga>0) {
-    loadBundle('shots-'+year,'seasonShots').then(shots=>{
-      if (expectation!==playerRevision) return;
-      const encoded=shots[prefixes[context.stage]+'/'+context.selected+'/'+pid];
-      if (!encoded) return;
-      $('shooting').hidden=false;
-      const panel=$('shotVisual');
-      panel.innerHTML='<div class="shot-stage"><div class="shot-heading"><strong>'+esc(name)+'</strong><span>'+era(context.year)+' · '+stageNames[context.stage]+'</span></div><canvas width="860" height="520" aria-label="从实际出手点到篮筐的投篮分布动画"></canvas>'+
-        '<div class="shot-controls"><button data-play>暂停</button><label>出手 <select aria-label="出手类型"><option value="all">全部</option><option value="three">三分</option><option value="two">两分</option></select></label>'+
-        '<span data-shot-status></span><progress max="1" value="0" aria-label="播放进度"></progress><output aria-label="累计命中与出手"></output></div></div>'+
-        '<p class="caption">浅金为命中，浅蓝为未中。累计命中 / 出手按逐次记录计算。按数据中的出手顺序回放。弧线及未中落点为示意，远距离出手按坐标延伸显示。<a href="https://github.com/llimllib/nba_data/blob/main/docs/DATA_DICTIONARY.md">逐次投篮来源</a></p>';
-      stopAnimation=mountShotAnimation(panel,decodeShots(encoded));
-    }).catch(console.error);
-  }
+  shotContext={pid,name,year:context.year,stage:context.stage,team:context.selected,fga};
+  $('openShots').disabled=!(fga>0);
+  $('openShots').title=fga>0?'查看'+name+'的投篮回放':'该球员在当前范围没有投篮数据';
   try {
     const history=await loadBundle('NBA-career','careerData');
     if (expectation!==playerRevision) return;
@@ -518,6 +531,32 @@ async function showPlayer(id) {
     if($('playerHighlights'))$('playerHighlights').innerHTML='<li>生涯数据加载失败</li>';
     if($('playerCompare'))$('playerCompare').innerHTML='<p class="pd-empty">生涯数据加载失败。</p>';
   }
+}
+
+async function openShotReplay() {
+  const context=shotContext,dialog=$('shotDialog'),panel=$('shotVisual');
+  if(!context||!dialog||!(context.fga>0))return;
+  const token=++shotRequest,expected=playerRevision;
+  stopAnimation?.();stopAnimation=null;
+  $('shotDialogTitle').textContent=context.name+' · 投篮回放';
+  panel.innerHTML='<p class="shot-loading" role="status">正在载入投篮数据…</p>';
+  panel.setAttribute('aria-busy','true');
+  if(!dialog.open)dialog.showModal();
+  try {
+    const shots=await loadBundle('shots-'+context.year,'seasonShots');
+    if(token!==shotRequest||expected!==playerRevision||!dialog.open)return;
+    const encoded=shots[prefixes[context.stage]+'/'+context.team+'/'+context.pid];
+    if(!encoded){panel.innerHTML='<p class="empty-state">当前球员在该赛季、赛段没有逐次投篮记录。</p>';return;}
+    panel.innerHTML='<div class="shot-stage"><div class="shot-heading"><strong>'+esc(context.name)+'</strong><span>'+era(context.year)+' · '+stageNames[context.stage]+'</span></div><canvas width="860" height="520" aria-label="从实际出手点到篮筐的投篮分布动画"></canvas>'+
+      '<div class="shot-controls"><button data-play type="button">暂停</button><label>出手 <select aria-label="出手类型"><option value="all">全部</option><option value="three">三分</option><option value="two">两分</option></select></label>'+
+      '<span data-shot-status></span><progress max="1" value="0" aria-label="播放进度"></progress><output aria-label="累计命中与出手"></output></div></div>'+
+      '<p class="caption">浅金为命中，浅蓝为未中；轨迹为示意。<a href="https://github.com/llimllib/nba_data/blob/main/docs/DATA_DICTIONARY.md" target="_blank" rel="noreferrer">逐次投篮来源 ↗</a></p>';
+    stopAnimation=mountShotAnimation(panel,decodeShots(encoded));
+  }catch(error){
+    if(token!==shotRequest||expected!==playerRevision||!dialog.open)return;
+    panel.innerHTML='<p class="empty-state">投篮数据加载失败，请重试。</p><button type="button" id="retryShots">重新加载</button>';
+    $('retryShots').onclick=openShotReplay;
+  }finally{if(token===shotRequest)panel.setAttribute('aria-busy','false');}
 }
 
 function renderHistory(rows, context) {
@@ -586,6 +625,18 @@ on('chart','keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.tea
 for(const id of ['onlyFavorite','showForecast'])on(id,'change',renderChart);
 on('stage','change',()=>{routeStage=$('stage').value;chooseTeam(selected,false);});
 on('person','change',()=>{if($('person').value)showPlayer($('person').value);});
+on('openShots','click',openShotReplay);
+on('closeShots','click',()=>$('shotDialog').close());
+on('shotDialog','close',()=>{if($('shotDialog').open)return;shotRequest++;stopAnimation?.();stopAnimation=null;$('shotVisual').replaceChildren();$('shotVisual').setAttribute('aria-busy','false');});
+on('shotDialog','click',e=>{if(e.target===$('shotDialog')){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.currentTarget.close();}});
+window.addEventListener('pagehide',()=>{shotRequest++;stopAnimation?.();stopAnimation=null;if($('shotDialog')?.open)$('shotDialog').close();});
+on('forecastGames','click',e=>{
+  const button=e.target.closest('[data-matchup]');if(!button)return;
+  const game=forecastFor()?.games.find(g=>g.id===button.dataset.matchup);if(!game)return;
+  matchupGame=game.id;
+  $('forecastGames').querySelectorAll('[data-matchup]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+  renderMatchup(game);
+});
 on('teamHistory','toggle',()=>{if($('teamHistory').open&&selected&&season)renderPastRecords();});
 on('pastRecords','click',e=>{const button=e.target.closest('[data-year]');if(button)chooseSeason(Number(button.dataset.year),selected);});
 for(const id of ['home','from','to'])on(id,'change',renderGames);
@@ -593,7 +644,7 @@ if($('chart'))new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFr
 if(innerWidth<900&&$('leagueLegend'))$('leagueLegend').open=false;
 for(const id of ['eventsDate','eventsStatus','eventsTeam'])on(id,'change',renderEvents);
 on('previousDay','click',()=>shiftEventsDay(-1));on('nextDay','click',()=>shiftEventsDay(1));
-renderModel();chooseSeason(year);
+chooseSeason(year);
 
 function shiftEventsDay(offset){
   const value=$('eventsDate').value || standings.asOf;

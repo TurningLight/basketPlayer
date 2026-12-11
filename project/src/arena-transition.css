@@ -1,0 +1,32 @@
+/* Court Atlas arena entrance: a single steel shutter and light sweep. */
+@font-face { font-family: 'Arena Script'; src: url('../assets/caveat-variable.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Arena Sans'; src: url('../assets/plex-sans.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+html[data-arena='arriving']::after { content: ''; position: fixed; inset: 0; z-index: 10000; background: #080c16; pointer-events: none; animation: arena-failsafe 2.7s step-end forwards; }
+.arena-transition { position: fixed; inset: 0; z-index: 10001; overflow: hidden; pointer-events: none; perspective: 900px; }
+html[data-arena='leaving'] .arena-transition { pointer-events: auto; }
+.arena-shutter { position: absolute; inset: -20%; will-change: transform; background: linear-gradient(125deg, #081627 4%, #203751 45%, #52677d 49.7%, #efd49a 49.9%, #203751 50.2%, #080c16 75%); }
+.arena-shutter-left { clip-path: polygon(0 0, 69% 0, 37% 100%, 0 100%); }
+.arena-shutter-right { clip-path: polygon(69% 0, 100% 0, 100% 100%, 37% 100%); background: linear-gradient(125deg, #080c16 22%, #203751 49%, #52677d 71%, #081627); }
+.arena-seam { position: absolute; top: -25%; left: 52%; width: 2px; height: 150%; transform: rotate(24deg); background: #efd49a; transform-origin: center; }
+.arena-signature { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #f0eff8; gap: 12px; padding: 24px; text-align: center; }
+.arena-mic { width: 54px; height: 54px; color: #c5b6ee; }
+.arena-wordmark { font: 700 italic clamp(28px, 6vw, 86px)/1 'Arena Sans', sans-serif; letter-spacing: -.035em; }
+.arena-script { font: 600 clamp(28px, 4vw, 52px)/1.15 'Arena Script', cursive; color: #efd49a; }
+html[data-arena='leaving'] .arena-shutter-left { animation: arena-close-left 510ms cubic-bezier(.16,1,.3,1) both; }
+html[data-arena='leaving'] .arena-shutter-right { animation: arena-close-right 510ms 52.5ms cubic-bezier(.16,1,.3,1) both; }
+html[data-arena='leaving'] .arena-signature { animation: arena-sign-in 270ms 270ms ease-out both; }
+html[data-arena='leaving'] .arena-seam { animation: arena-light 270ms 330ms ease-out both; }
+html[data-arena='revealing'] .arena-shutter-left { animation: arena-open-left 930ms 97.5ms cubic-bezier(.65,0,.25,1) both; }
+html[data-arena='revealing'] .arena-shutter-right { animation: arena-open-right 930ms 97.5ms cubic-bezier(.65,0,.25,1) both; }
+html[data-arena='revealing'] .arena-signature { animation: arena-sign-out 390ms ease-in both; }
+html[data-arena='revealing'] .arena-seam { animation: arena-light-out 270ms ease-out both; }
+@keyframes arena-close-left { from { transform: translate3d(-110%,0,0); } to { transform: translate3d(0,0,0); } }
+@keyframes arena-close-right { from { transform: translate3d(110%,0,0); } to { transform: translate3d(0,0,0); } }
+@keyframes arena-open-left { from { transform: translate3d(0,0,0); } to { transform: translate3d(-110%,0,0); } }
+@keyframes arena-open-right { from { transform: translate3d(0,0,0); } to { transform: translate3d(110%,0,0); } }
+@keyframes arena-sign-in { from { opacity: 0; transform: scale(1.12) skewX(-5deg); filter: blur(4px); } to { opacity: 1; transform: scale(1) skewX(0); filter: blur(0); } }
+@keyframes arena-sign-out { to { opacity: 0; transform: scale(1.12); filter: blur(3px); } }
+@keyframes arena-light { from { opacity: 0; clip-path: inset(0 0 100%); } to { opacity: 1; clip-path: inset(0); } }
+@keyframes arena-light-out { to { opacity: 0; } }
+@keyframes arena-failsafe { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .arena-transition, html[data-arena]::after { display: none; } }

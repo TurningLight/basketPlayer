@@ -6,6 +6,7 @@
   const scene = document.getElementById('particleScene');
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const particleColor = getComputedStyle(canvas).getPropertyValue('--particle-color').trim() || '#c5b6ee';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 700px)');
   const tau = Math.PI * 2;
@@ -57,7 +58,7 @@
         size: (.65 + (depth + 1.3) * .26) * Math.min(1, width / 430) });
     }
     projected.sort((a, b) => a.z - b.z);
-    ctx.fillStyle = '#c5b6ee';
+    ctx.fillStyle = particleColor;
     for (const p of projected) {
       ctx.globalAlpha = Math.min(1, p.alpha);
       ctx.beginPath();

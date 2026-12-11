@@ -329,7 +329,7 @@ body[data-page="events"] .workspace>footer{margin-top:28px}
 @media(max-width:650px){.events-filters{gap:10px}.events-filters label{font-size:11px}.events-filters select,.events-filters input{min-height:38px;max-width:180px}.day-controls button{min-height:38px}.event-card{padding:16px}.event-matchup{gap:8px;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr)}.event-team{display:flex;flex-direction:column!important;text-align:center!important;gap:8px;font-size:12px}.event-team .team-logo{width:36px;height:36px}.event-score strong{font-size:20px}.event-venue{line-height:1.8}.events-filters .roster-stage{flex-direction:row}}
 
 /* ── 球员仪表盘（版式参考 ANALYTICS 风格） ───────────────────────────── */
-.pd{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:16px;align-items:start}
+.pd{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
 .pd-side,.pd-card{background:var(--surface);border:1px solid var(--border);border-radius:14px}
 .pd-side{overflow:hidden;padding-bottom:16px}
 .pd-photo{position:relative;aspect-ratio:4/5;background:linear-gradient(160deg,#232a31,#0e1114);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
@@ -343,8 +343,6 @@ body[data-page="events"] .workspace>footer{margin-top:28px}
 .pd-facts div:last-child{border-bottom:0}
 .pd-facts dt{color:var(--muted);font-size:12px;margin:0}
 .pd-facts dd{margin:0;font-size:13px;font-weight:600}
-.pd-note{margin:14px 18px 0;padding:10px 12px;border-radius:10px;background:var(--raised);color:var(--muted);font-size:11px;line-height:1.5}
-.pd-note span{display:block;color:var(--text);font-weight:600;margin-bottom:2px}
 
 .pd-main{display:grid;gap:16px;min-width:0}
 .pd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -354,7 +352,18 @@ body[data-page="events"] .workspace>footer{margin-top:28px}
 .pd-kpi small{font-size:11px;color:var(--accent)}
 .pd-kpi em{font-size:10.5px;color:var(--muted);font-style:normal}
 
-.pd-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pd-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:stretch}
+.pd-overview>.pd-card{min-width:0}
+.pd-overview>.pd-card>header{flex-wrap:wrap;align-content:start;min-height:46px}
+.pd-overview .pd-bars{height:234px;padding-bottom:32px;gap:6px}
+.pd-overview .pd-bar-x{transform:rotate(-45deg);transform-origin:center;margin-top:9px;font-size:9px}
+.pd-overview #history{max-height:315px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--control) transparent}
+.pd-overview #history .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pd-overview #history .metric{padding:0;border:0}
+.pd-overview #history .metric strong{font-size:20px}
+.pd-overview #history .metric small{font-size:10px}
+.pd-overview #history table{font-size:11px}
+.pd-overview #history th,.pd-overview #history td{padding:8px 7px;white-space:nowrap}
 .pd-card{padding:16px 18px}
 .pd-card>header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
 .pd-card h3{margin:0;font-size:13.5px;font-weight:600;letter-spacing:.02em}
@@ -375,6 +384,7 @@ body[data-page="events"] .workspace>footer{margin-top:28px}
 .pd-radar-ring{fill:none;stroke:#2b333b;stroke-width:1}
 .pd-radar-spoke{stroke:#2b333b;stroke-width:1}
 .pd-radar-label{fill:#9aa4ae;font-size:10.5px}
+.pd-radar-value{fill:var(--text);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 .pd-radar-league{fill:rgba(139,201,209,.10);stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3}
 .pd-radar-player{fill:rgba(210,183,121,.22);stroke:var(--team-color);stroke-width:1.8}
 .pd-radar-dot{fill:var(--team-color)}
@@ -383,7 +393,7 @@ body[data-page="events"] .workspace>footer{margin-top:28px}
 .pd-dot.player{background:var(--team-color)}
 .pd-dot.league{background:var(--accent);opacity:.7}
 
-.pd-rail{display:grid;gap:16px;min-width:0}
+.pd-rail{display:grid;grid-column:2;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;min-width:0}
 .pd-split{display:grid;gap:5px;padding:9px 0;border-bottom:1px solid var(--rule)}
 .pd-split:last-child{border-bottom:0}
 .pd-split>div{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
@@ -410,14 +420,13 @@ body[data-page="events"] .workspace>footer{margin-top:28px}
 .pd-card #history .metrics{margin-bottom:14px}
 
 @media(max-width:1240px){
-  .pd{grid-template-columns:260px minmax(0,1fr)}
-  .pd-rail{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pd{grid-template-columns:220px minmax(0,1fr)}
 }
 @media(max-width:900px){
   .pd{grid-template-columns:1fr}
-  .pd-rail{grid-template-columns:1fr}
+  .pd-rail{grid-column:1;grid-template-columns:1fr}
   .pd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pd-grid2{grid-template-columns:1fr}
+  .pd-overview{grid-template-columns:1fr}
   .pd-photo{aspect-ratio:16/10}
 }
 @media(max-width:520px){
